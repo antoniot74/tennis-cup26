@@ -425,7 +425,7 @@
 
     <script>
         // Versione corrente della struttura dell'applicazione
-        const APP_VERSION = '2.5.0';
+        const APP_VERSION = '2.6.0';
 
         // Logo ufficiale ASD Wimbledon Floridia (includibile come SVG vettoriale ad alta definizione con safe-zone)
         const WIMBLEDON_FLORIDIA_LOGO = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><path id="topArc" d="M 52,200 A 148,148 0 1,1 348,200"/><path id="botArc" d="M 342,216 A 144,144 0 0,1 58,216"/></defs><circle cx="200" cy="200" r="196" fill="#1b3578"/><circle cx="200" cy="200" r="134" fill="#ffffff"/><circle cx="200" cy="200" r="127" fill="#236434"/><text fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="34" letter-spacing="5"><textPath href="#topArc" startOffset="50%" text-anchor="middle">ASD WIMBLEDON</textPath></text><text fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="31" letter-spacing="4"><textPath href="#botArc" startOffset="50%" text-anchor="middle">FLORIDIA</textPath></text><g transform="translate(185,172) rotate(-28)" fill="#ffffff"><ellipse cx="0" cy="-24" rx="26" ry="36"/><rect x="-4.5" y="10" width="9" height="44" rx="3"/><ellipse cx="0" cy="-24" rx="20" ry="30" fill="#236434"/><g stroke="#ffffff" stroke-width="2.2"><line x1="-18" y1="-34" x2="18" y2="-34"/><line x1="-20" y1="-24" x2="20" y2="-24"/><line x1="-18" y1="-14" x2="18" y2="-14"/><line x1="-10" y1="-52" x2="-10" y2="4"/><line x1="0" y1="-54" x2="0" y2="6"/><line x1="10" y1="-52" x2="10" y2="4"/></g><rect x="-3.5" y="16" width="7" height="36" fill="#ffffff"/><line x1="-3.5" y1="24" x2="3.5" y2="29" stroke="#236434" stroke-width="2"/><line x1="-3.5" y1="32" x2="3.5" y2="37" stroke="#236434" stroke-width="2"/><line x1="-3.5" y1="40" x2="3.5" y2="45" stroke="#236434" stroke-width="2"/></g><g transform="translate(216,226) rotate(62)" fill="#ffffff"><ellipse cx="0" cy="-24" rx="26" ry="36"/><rect x="-4.5" y="10" width="9" height="44" rx="3"/><ellipse cx="0" cy="-24" rx="20" ry="30" fill="#236434"/><g stroke="#ffffff" stroke-width="2.2"><line x1="-18" y1="-34" x2="18" y2="-34"/><line x1="-20" y1="-24" x2="20" y2="-24"/><line x1="-18" y1="-14" x2="18" y2="-14"/><line x1="-10" y1="-52" x2="-10" y2="4"/><line x1="0" y1="-54" x2="0" y2="6"/><line x1="10" y1="-52" x2="10" y2="4"/></g><rect x="-3.5" y="16" width="7" height="36" fill="#ffffff"/><line x1="-3.5" y1="24" x2="3.5" y2="29" stroke="#236434" stroke-width="2"/><line x1="-3.5" y1="32" x2="3.5" y2="37" stroke="#236434" stroke-width="2"/><line x1="-3.5" y1="40" x2="3.5" y2="45" stroke="#236434" stroke-width="2"/></g><g transform="translate(270,152)"><circle cx="0" cy="0" r="16" fill="#ffffff"/><path d="M -12,-10 A 16,16 0 0,1 -2,15" fill="none" stroke="#236434" stroke-width="2.4" stroke-linecap="round"/><path d="M 14,-8 A 16,16 0 0,0 3,15" fill="none" stroke="#236434" stroke-width="2.4" stroke-linecap="round"/></g></svg>`);
@@ -573,6 +573,53 @@
 
             if (validSetsFound === 0) return null;
             return { p1Sets, p2Sets };
+        }
+
+        // Format sets in stacked column layout for clear mobile readability
+        function renderStackedSetScores(match) {
+            if (!match.played) {
+                return `<span class="text-xs font-extrabold">VS</span>`;
+            }
+
+            const rawScore = (match.scoreText || '').trim();
+            if (rawScore) {
+                const tokens = rawScore.split(/[\s,;\/]+/).filter(Boolean);
+                const parsedSets = tokens.map(tok => {
+                    const m = tok.match(/^(\d+)[-:](\d+)(\(\d+\))?$/);
+                    if (m) {
+                        return {
+                            g1: m[1],
+                            g2: m[2],
+                            tb: m[3] || ''
+                        };
+                    }
+                    return null;
+                }).filter(Boolean);
+
+                if (parsedSets.length > 0) {
+                    return `
+                        <div class="flex flex-col items-center justify-center divide-y divide-white/15 w-full min-w-[54px]">
+                            ${parsedSets.map(s => {
+                                const n1 = parseInt(s.g1, 10);
+                                const n2 = parseInt(s.g2, 10);
+                                const c1 = n1 > n2 ? 'text-amber-300 font-black' : 'text-white/85 font-semibold';
+                                const c2 = n2 > n1 ? 'text-amber-300 font-black' : 'text-white/85 font-semibold';
+                                return `
+                                    <div class="flex items-center justify-center space-x-1 py-0.5 leading-tight text-[11px] tracking-tight w-full">
+                                        <span class="${c1}">${s.g1}</span>
+                                        <span class="text-white/40 text-[9px]">-</span>
+                                        <span class="${c2}">${s.g2}${s.tb ? `<span class="text-[8px] font-normal text-white/70">${s.tb}</span>` : ''}</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+                }
+
+                return `<span class="text-[11px] font-extrabold leading-tight block text-center">${rawScore}</span>`;
+            }
+
+            return `<span class="text-xs font-extrabold">${match.p1Sets}-${match.p2Sets}</span>`;
         }
 
         // Auto-compute sets & check "Partita conclusa" while typing score
@@ -982,7 +1029,6 @@
                 canvas.height = size;
                 const ctx = canvas.getContext('2d');
 
-                // Sfondo bianco pulito per far risaltare il logo circolare ASD Wimbledon Floridia
                 ctx.fillStyle = '#ffffff';
                 ctx.fillRect(0, 0, size, size);
 
@@ -1237,7 +1283,7 @@
             if (appState.currentUserRole !== 'amministratore') return;
             const currentVer = (appState.appVersion || APP_VERSION).split('.');
             const patch = (parseInt(currentVer[2], 10) || 0) + 1;
-            const nextVer = `${currentVer[0] || '2'}.${currentVer[1] || '5'}.${patch}`;
+            const nextVer = `${currentVer[0] || '2'}.${currentVer[1] || '6'}.${patch}`;
 
             appState.appVersion = nextVer;
             localStorage.setItem('tennis_cup_pro_installed_version', nextVer);
@@ -1953,7 +1999,7 @@
             `;
         }
 
-        // View 2: Calendario & Risultati Partite
+        // View 2: Calendario & Risultati Partite (con colonna centrale dei set ben visibile)
         function renderCalendarioView() {
             const groups = [...new Set(appState.players.map(p => p.group))].sort();
             const canEdit = appState.currentUserRole !== 'visualizzatore';
@@ -2048,14 +2094,14 @@
                                                 </span>
                                             </div>
                                             <div class="flex items-center justify-between gap-2">
-                                                <div class="flex-1 text-right truncate text-xs ${p1Win ? 'font-extrabold text-tennis-700' : 'font-semibold text-slate-700'}">
-                                                    ${p1Win ? '<i class="fa-solid fa-crown text-amber-400 mr-1 text-[10px]"></i>' : ''}${m.player1}
+                                                <div class="flex-1 text-right min-w-0 text-xs leading-snug ${p1Win ? 'font-extrabold text-tennis-700' : 'font-semibold text-slate-700'}">
+                                                    ${p1Win ? '<i class="fa-solid fa-crown text-amber-400 mr-1 text-[10px]"></i>' : ''}<span class="break-words">${m.player1}</span>
                                                 </div>
-                                                <div class="px-2.5 py-1 rounded-xl text-xs font-extrabold shrink-0 ${m.played ? 'bg-slate-900 text-white' : isScheduled ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-500'}">
-                                                    ${m.played ? (m.scoreText || `${m.p1Sets}-${m.p2Sets}`) : 'VS'}
+                                                <div class="px-2.5 py-1.5 rounded-xl shrink-0 flex flex-col items-center justify-center shadow-2xs ${m.played ? 'bg-slate-900 text-white' : isScheduled ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-500'}">
+                                                    ${renderStackedSetScores(m)}
                                                 </div>
-                                                <div class="flex-1 text-left truncate text-xs ${p2Win ? 'font-extrabold text-tennis-700' : 'font-semibold text-slate-700'}">
-                                                    ${m.player2}${p2Win ? '<i class="fa-solid fa-crown text-amber-400 ml-1 text-[10px]"></i>' : ''}
+                                                <div class="flex-1 text-left min-w-0 text-xs leading-snug ${p2Win ? 'font-extrabold text-tennis-700' : 'font-semibold text-slate-700'}">
+                                                    <span class="break-words">${m.player2}</span>${p2Win ? '<i class="fa-solid fa-crown text-amber-400 ml-1 text-[10px]"></i>' : ''}
                                                 </div>
                                             </div>
                                         </div>
