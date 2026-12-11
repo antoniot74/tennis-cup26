@@ -548,6 +548,22 @@
         let generatedAppIconPng = '';
         let isPushingToCloud = false;
 
+        // Formatta la data ISO (YYYY-MM-DD) in formato italiano ben leggibile (es. "Ven 20 Nov")
+        function formatItalianMatchDate(dateStr) {
+            if (!dateStr || !dateStr.trim()) return '';
+            const parts = dateStr.trim().split('-');
+            if (parts.length !== 3) return dateStr;
+            const year = parseInt(parts[0], 10);
+            const month = parseInt(parts[1], 10) - 1;
+            const day = parseInt(parts[2], 10);
+            const d = new Date(year, month, day);
+            if (isNaN(d.getTime())) return dateStr;
+
+            const days = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+            const months = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+            return `${days[d.getDay()]} ${String(day).padStart(2, '0')} ${months[month]}`;
+        }
+
         // Parse sets automatically from a score string like "4-2 4-1" or "4-2 2-4 10-7"
         function parseSetsFromScoreString(scoreStr) {
             if (!scoreStr || typeof scoreStr !== 'string') return null;
@@ -1999,7 +2015,7 @@
             `;
         }
 
-        // View 2: Calendario & Risultati Partite (con colonna centrale dei set ben visibile)
+        // View 2: Calendario & Risultati Partite (con data evidenziata per gli incontri in programma)
         function renderCalendarioView() {
             const groups = [...new Set(appState.players.map(p => p.group))].sort();
             const canEdit = appState.currentUserRole !== 'visualizzatore';
@@ -2063,17 +2079,18 @@
                                     const p1Win = m.played && m.p1Sets > m.p2Sets;
                                     const p2Win = m.played && m.p2Sets > m.p1Sets;
                                     const isScheduled = !m.played && Boolean((m.date && m.date.trim()) || (m.time && m.time.trim()));
+                                    const formattedDate = formatItalianMatchDate(m.date);
 
                                     const cardBorderClass = m.played
                                         ? 'bg-white border-slate-200'
                                         : isScheduled
-                                            ? 'bg-sky-50/40 border-sky-300'
+                                            ? 'bg-gradient-to-br from-sky-50/90 via-white to-tennis-50/60 border-tennis-400 ring-1 ring-tennis-500/20'
                                             : 'bg-white border-dashed border-amber-300';
 
                                     const statusBadgeClass = m.played
                                         ? 'bg-tennis-100 text-tennis-800'
                                         : isScheduled
-                                            ? 'bg-sky-100 text-sky-800 border border-sky-200'
+                                            ? 'bg-tennis-600 text-white shadow-2xs'
                                             : 'bg-amber-50 text-amber-700 border border-amber-200';
 
                                     const statusLabel = m.played
@@ -2082,25 +2099,36 @@
                                             ? 'In programma'
                                             : 'Da definire';
 
+                                    const dateHeaderHtml = isScheduled
+                                        ? `
+                                            <div class="inline-flex items-center space-x-1.5 bg-tennis-100/90 border border-tennis-300 text-tennis-900 px-2.5 py-1 rounded-xl shadow-2xs">
+                                                <i class="fa-solid fa-calendar-day text-tennis-700 text-[11px]"></i>
+                                                <span class="text-[11px] font-extrabold tracking-tight">${formattedDate || 'Data da definire'}${m.time ? ` • <span class="text-tennis-700">${m.time}</span>` : ''}</span>
+                                            </div>
+                                        `
+                                        : `
+                                            <span class="flex items-center space-x-1 text-[10px] text-slate-500 font-semibold">
+                                                <i class="fa-regular fa-clock text-tennis-600"></i>
+                                                <span>${formattedDate || 'Data da definire'} ${m.time ? '• ' + m.time : ''}</span>
+                                            </span>
+                                        `;
+
                                     return `
-                                        <div onclick="${canEdit ? `openMatchModal('${m.id}', 'group')` : ''}" class="p-3.5 rounded-2xl border ${cardBorderClass} shadow-xs ${canEdit ? 'cursor-pointer hover:border-tennis-500 active:scale-[0.99]' : ''} transition">
-                                            <div class="flex justify-between items-center text-[10px] text-slate-500 font-semibold mb-2">
-                                                <span class="flex items-center space-x-1">
-                                                    <i class="fa-regular ${isScheduled ? 'fa-calendar-check text-sky-600' : 'fa-clock text-tennis-600'}"></i>
-                                                    <span>${m.date || 'Data da definire'} ${m.time ? '• ' + m.time : ''}</span>
-                                                </span>
-                                                <span class="px-2 py-0.5 rounded-md font-bold ${statusBadgeClass}">
+                                        <div onclick="${canEdit ? `openMatchModal('${m.id}', 'group')` : ''}" class="p-3.5 rounded-2xl border ${cardBorderClass} shadow-xs ${canEdit ? 'cursor-pointer hover:border-tennis-600 active:scale-[0.99]' : ''} transition">
+                                            <div class="flex justify-between items-center gap-2 mb-2.5">
+                                                ${dateHeaderHtml}
+                                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${statusBadgeClass}">
                                                     ${statusLabel}
                                                 </span>
                                             </div>
                                             <div class="flex items-center justify-between gap-2">
-                                                <div class="flex-1 text-right min-w-0 text-xs leading-snug ${p1Win ? 'font-extrabold text-tennis-700' : 'font-semibold text-slate-700'}">
+                                                <div class="flex-1 text-right min-w-0 text-xs leading-snug ${p1Win ? 'font-extrabold text-tennis-700' : 'font-semibold text-slate-800'}">
                                                     ${p1Win ? '<i class="fa-solid fa-crown text-amber-400 mr-1 text-[10px]"></i>' : ''}<span class="break-words">${m.player1}</span>
                                                 </div>
-                                                <div class="px-2.5 py-1.5 rounded-xl shrink-0 flex flex-col items-center justify-center shadow-2xs ${m.played ? 'bg-slate-900 text-white' : isScheduled ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-500'}">
+                                                <div class="px-2.5 py-1.5 rounded-xl shrink-0 flex flex-col items-center justify-center shadow-2xs ${m.played ? 'bg-slate-900 text-white' : isScheduled ? 'bg-tennis-600 text-white' : 'bg-slate-100 text-slate-500'}">
                                                     ${renderStackedSetScores(m)}
                                                 </div>
-                                                <div class="flex-1 text-left min-w-0 text-xs leading-snug ${p2Win ? 'font-extrabold text-tennis-700' : 'font-semibold text-slate-700'}">
+                                                <div class="flex-1 text-left min-w-0 text-xs leading-snug ${p2Win ? 'font-extrabold text-tennis-700' : 'font-semibold text-slate-800'}">
                                                     <span class="break-words">${m.player2}</span>${p2Win ? '<i class="fa-solid fa-crown text-amber-400 ml-1 text-[10px]"></i>' : ''}
                                                 </div>
                                             </div>
@@ -2122,11 +2150,19 @@
             const renderKnockoutCard = (match, stageType) => {
                 const p1Win = match.played && match.p1Sets > match.p2Sets;
                 const p2Win = match.played && match.p2Sets > match.p1Sets;
+                const isScheduled = !match.played && Boolean((match.date && match.date.trim()) || (match.time && match.time.trim()));
+                const formattedDate = formatItalianMatchDate(match.date);
+
                 return `
-                    <div onclick="${canEdit ? `openMatchModal('${match.id}', '${stageType}')` : ''}" class="bg-white p-3.5 rounded-2xl border ${match.played ? 'border-tennis-300' : 'border-slate-200'} shadow-xs ${canEdit ? 'cursor-pointer hover:border-tennis-500' : ''} transition">
-                        <div class="flex justify-between items-center text-[10px] font-bold text-slate-400 mb-2">
+                    <div onclick="${canEdit ? `openMatchModal('${match.id}', '${stageType}')` : ''}" class="bg-white p-3.5 rounded-2xl border ${match.played ? 'border-tennis-300' : isScheduled ? 'border-tennis-400 bg-sky-50/30' : 'border-slate-200'} shadow-xs ${canEdit ? 'cursor-pointer hover:border-tennis-500' : ''} transition">
+                        <div class="flex justify-between items-center text-[10px] font-bold text-slate-400 mb-2 gap-2">
                             <span class="text-tennis-700 uppercase">${match.label}</span>
-                            <span>${match.date || ''} ${match.time ? '• ' + match.time : ''}</span>
+                            ${formattedDate || match.time ? `
+                                <span class="inline-flex items-center space-x-1 ${isScheduled ? 'bg-tennis-100 text-tennis-900 border border-tennis-300 px-2 py-0.5 rounded-lg font-extrabold' : 'text-slate-500'}">
+                                    <i class="fa-solid fa-calendar-day text-tennis-600 text-[9px]"></i>
+                                    <span>${formattedDate || ''} ${match.time ? '• ' + match.time : ''}</span>
+                                </span>
+                            ` : ''}
                         </div>
                         <div class="space-y-1.5">
                             <div class="flex justify-between items-center px-2.5 py-1.5 rounded-xl ${p1Win ? 'bg-tennis-50 border border-tennis-200 font-extrabold text-tennis-900' : 'bg-slate-50 font-semibold text-slate-700'} text-xs">
