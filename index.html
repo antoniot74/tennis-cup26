@@ -3,54 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tennis Cup Pro - Gestione Tornei</title>
+    <!-- PWA Meta Tags & Fullscreen Support (Android & iOS) -->
     <meta name="theme-color" content="#0369a1">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Tennis Cup Pro - Gestione Torneo</title>
-
-    <!-- Icone & Manifest PWA (aggiornati dinamicamente via JS) -->
-    <link id="favicon-link" rel="icon" type="image/png" href="">
-    <link id="apple-touch-icon" rel="apple-touch-icon" href="">
-    <link id="pwa-manifest" rel="manifest" href="">
-
-    <!-- Tailwind CSS & FontAwesome -->
+    <meta name="apple-mobile-web-app-title" content="Tennis Cup Pro">
+    <link id="pwa-manifest" rel="manifest">
+    <link id="apple-touch-icon" rel="apple-touch-icon">
+    <link id="favicon-link" rel="icon" type="image/png">
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-
-    <script>
-        // Configurazione Tailwind per mappare le variabili CSS dinamiche --tennis-*
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: {
-                        tennis: {
-                            50: 'var(--tennis-50)',
-                            100: 'var(--tennis-100)',
-                            200: 'var(--tennis-200)',
-                            400: 'var(--tennis-400)',
-                            500: 'var(--tennis-500)',
-                            600: 'var(--tennis-600)',
-                            700: 'var(--tennis-700)',
-                            800: 'var(--tennis-800)',
-                            900: 'var(--tennis-900)',
-                        }
-                    }
-                }
-            }
-        };
-
-        // Verifica se tutti gli incontri della fase a gironi sono stati disputati
-        function areAllGroupMatchesCompleted() {
-            if (typeof appState === 'undefined' || !Array.isArray(appState.matches) || appState.matches.length === 0) return false;
-            return appState.matches.every(m => {
-                const s1 = parseInt(m.p1Sets, 10) || 0;
-                const s2 = parseInt(m.p2Sets, 10) || 0;
-                return Boolean(m.played) || (s1 !== s2 && (s1 > 0 || s2 > 0));
-            });
-        }
-    </script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
             --tennis-50: #f0f9ff;
@@ -430,10 +398,10 @@
         // Versione corrente della struttura dell'applicazione
         const APP_VERSION = '2.6.0';
 
-        // Logo ufficiale ASD Wimbledon Floridia (SVG vettoriale ad alta definizione con safe-zone)
+        // Logo ufficiale ASD Wimbledon Floridia (includibile come SVG vettoriale ad alta definizione con safe-zone)
         const WIMBLEDON_FLORIDIA_LOGO = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><path id="topArc" d="M 52,200 A 148,148 0 1,1 348,200"/><path id="botArc" d="M 342,216 A 144,144 0 0,1 58,216"/></defs><circle cx="200" cy="200" r="196" fill="#1b3578"/><circle cx="200" cy="200" r="134" fill="#ffffff"/><circle cx="200" cy="200" r="127" fill="#236434"/><text fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="34" letter-spacing="5"><textPath href="#topArc" startOffset="50%" text-anchor="middle">ASD WIMBLEDON</textPath></text><text fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="31" letter-spacing="4"><textPath href="#botArc" startOffset="50%" text-anchor="middle">FLORIDIA</textPath></text><g transform="translate(185,172) rotate(-28)" fill="#ffffff"><ellipse cx="0" cy="-24" rx="26" ry="36"/><rect x="-4.5" y="10" width="9" height="44" rx="3"/><ellipse cx="0" cy="-24" rx="20" ry="30" fill="#236434"/><g stroke="#ffffff" stroke-width="2.2"><line x1="-18" y1="-34" x2="18" y2="-34"/><line x1="-20" y1="-24" x2="20" y2="-24"/><line x1="-18" y1="-14" x2="18" y2="-14"/><line x1="-10" y1="-52" x2="-10" y2="4"/><line x1="0" y1="-54" x2="0" y2="6"/><line x1="10" y1="-52" x2="10" y2="4"/></g><rect x="-3.5" y="16" width="7" height="36" fill="#ffffff"/><line x1="-3.5" y1="24" x2="3.5" y2="29" stroke="#236434" stroke-width="2"/><line x1="-3.5" y1="32" x2="3.5" y2="37" stroke="#236434" stroke-width="2"/><line x1="-3.5" y1="40" x2="3.5" y2="45" stroke="#236434" stroke-width="2"/></g><g transform="translate(216,226) rotate(62)" fill="#ffffff"><ellipse cx="0" cy="-24" rx="26" ry="36"/><rect x="-4.5" y="10" width="9" height="44" rx="3"/><ellipse cx="0" cy="-24" rx="20" ry="30" fill="#236434"/><g stroke="#ffffff" stroke-width="2.2"><line x1="-18" y1="-34" x2="18" y2="-34"/><line x1="-20" y1="-24" x2="20" y2="-24"/><line x1="-18" y1="-14" x2="18" y2="-14"/><line x1="-10" y1="-52" x2="-10" y2="4"/><line x1="0" y1="-54" x2="0" y2="6"/><line x1="10" y1="-52" x2="10" y2="4"/></g><rect x="-3.5" y="16" width="7" height="36" fill="#ffffff"/><line x1="-3.5" y1="24" x2="3.5" y2="29" stroke="#236434" stroke-width="2"/><line x1="-3.5" y1="32" x2="3.5" y2="37" stroke="#236434" stroke-width="2"/><line x1="-3.5" y1="40" x2="3.5" y2="45" stroke="#236434" stroke-width="2"/></g><g transform="translate(270,152)"><circle cx="0" cy="0" r="16" fill="#ffffff"/><path d="M -12,-10 A 16,16 0 0,1 -2,15" fill="none" stroke="#236434" stroke-width="2.4" stroke-linecap="round"/><path d="M 14,-8 A 16,16 0 0,0 3,15" fill="none" stroke="#236434" stroke-width="2.4" stroke-linecap="round"/></g></svg>`);
 
-        // Preset Logos
+        // Preset Logos (Impostato di default il logo ASD Wimbledon Floridia)
         const PRESET_LOGOS = {
             wimbledon: WIMBLEDON_FLORIDIA_LOGO,
             rackets: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#84cc16"/><stop offset="50%" stop-color="#10b981"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><rect width="200" height="200" fill="url(#bg)"/><g transform="translate(100,100) scale(0.72) translate(-100,-100)"><g stroke="#ffffff" stroke-width="6.5" fill="none" stroke-linecap="round"><ellipse cx="75" cy="75" rx="28" ry="38" transform="rotate(-45 75 75)"/><line x1="95" y1="95" x2="145" y2="145" stroke-width="10"/><ellipse cx="125" cy="75" rx="28" ry="38" transform="rotate(45 125 75)"/><line x1="105" y1="95" x2="55" y2="145" stroke-width="10"/></g><circle cx="100" cy="105" r="18" fill="#d9f99d" stroke="#ffffff" stroke-width="3.5"/></g></svg>`),
@@ -442,19 +410,51 @@
 
         // Preset Theme Palettes
         const THEME_PALETTES = {
-            sky: { name: 'Celeste (Predefinito)', 50: '#f0f9ff', 100: '#e0f2fe', 200: '#bae6fd', 400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1', 800: '#075985', 900: '#0c4a6e' },
-            emerald: { name: 'Verde Campo', 50: '#ecfdf5', 100: '#d1fae5', 200: '#a7f3d0', 400: '#34d399', 500: '#10b981', 600: '#059669', 700: '#047857', 800: '#065f46', 900: '#064e3b' },
-            clay: { name: 'Terra Rossa', 50: '#fff7ed', 100: '#ffedd5', 200: '#fed7aa', 400: '#fb923c', 500: '#f97316', 600: '#ea580c', 700: '#c2410c', 800: '#9a3412', 900: '#7c2d12' },
-            indigo: { name: 'Blu Notte', 50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 800: '#3730a3', 900: '#312e81' },
-            purple: { name: 'Viola Slam', 50: '#faf5ff', 100: '#f3e8ff', 200: '#e9d5ff', 400: '#c084fc', 500: '#a855f7', 600: '#9333ea', 700: '#7e22ce', 800: '#6b21a8', 900: '#581c87' },
-            rose: { name: 'Rosso Rubino', 50: '#fff1f2', 100: '#ffe4e6', 200: '#fecdd3', 400: '#fb7185', 500: '#f43f5e', 600: '#e11d48', 700: '#be123c', 800: '#9f1239', 900: '#881337' }
+            sky: {
+                name: 'Celeste (Predefinito)',
+                50: '#f0f9ff', 100: '#e0f2fe', 200: '#bae6fd',
+                400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7',
+                700: '#0369a1', 800: '#075985', 900: '#0c4a6e'
+            },
+            emerald: {
+                name: 'Verde Campo',
+                50: '#ecfdf5', 100: '#d1fae5', 200: '#a7f3d0',
+                400: '#34d399', 500: '#10b981', 600: '#059669',
+                700: '#047857', 800: '#065f46', 900: '#064e3b'
+            },
+            clay: {
+                name: 'Terra Rossa',
+                50: '#fff7ed', 100: '#ffedd5', 200: '#fed7aa',
+                400: '#fb923c', 500: '#f97316', 600: '#ea580c',
+                700: '#c2410c', 800: '#9a3412', 900: '#7c2d12'
+            },
+            indigo: {
+                name: 'Blu Notte',
+                50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe',
+                400: '#818cf8', 500: '#6366f1', 600: '#4f46e5',
+                700: '#4338ca', 800: '#3730a3', 900: '#312e81'
+            },
+            purple: {
+                name: 'Viola Slam',
+                50: '#faf5ff', 100: '#f3e8ff', 200: '#e9d5ff',
+                400: '#c084fc', 500: '#a855f7', 600: '#9333ea',
+                700: '#7e22ce', 800: '#6b21a8', 900: '#581c87'
+            },
+            rose: {
+                name: 'Rosso Rubino',
+                50: '#fff1f2', 100: '#ffe4e6', 200: '#fecdd3',
+                400: '#fb7185', 500: '#f43f5e', 600: '#e11d48',
+                700: '#be123c', 800: '#9f1239', 900: '#881337'
+            }
         };
 
+        // Helper per generare testo regolamento dinamico in base ai game per set
         function buildDefaultRulesText(gamesPerSet = 4) {
             const tbScore = Math.max(1, gamesPerSet - 1);
             return `REGOLAMENTO UFFICIALE DEL TORNEO - ASD WIMBLEDON FLORIDIA\n\n1. FORMULA DI GIOCO\nTutti gli incontri si disputano al meglio dei 3 set ai ${gamesPerSet} game (chi vince ${gamesPerSet} game si aggiudica il set). Sul punteggio di ${tbScore} pari si gioca il tie-break a 7 punti. L'eventuale terzo set viene sostituito da un super tie-break a 10 punti.\n\n2. PUNTEGGI E CLASSIFICA GIRONI\n- Vittoria: 3 punti\n- Sconfitta: 0 punti\nIn caso di parità in classifica si considerano nell'ordine:\na) Scontro diretto\nb) Differenza set vinti/persi\nc) Differenza game vinti/persi\n\n3. FASE FINALE\nAccedono direttamente alle Semifinali i primi 2 classificati di ciascun girone (1° Girone A vs 2° Girone B e 1° Girone B vs 2° Girone A). I vincitori disputano la Finalissima per il 1° e 2° posto.\n\n4. ORARI E FAIR PLAY\nÈ richiesta la massima puntualità (tolleranza 15 minuti). I risultati vengono inseriti dagli Editori o dall'Amministratore al termine di ogni match.`;
         }
 
+        // Default Application State with ASD Wimbledon Floridia Logo & 4 Games per Set
         const DEFAULT_STATE = {
             appVersion: APP_VERSION,
             currentUserRole: 'visualizzatore',
@@ -467,12 +467,19 @@
             themeKey: 'sky',
             customThemeHex: '#0284c7',
             cloudSyncUrl: 'https://tenniscup26-default-rtdb.europe-west1.firebasedatabase.app/',
-            passwords: { editore: 'edit123', amministratore: 'admin123' },
+            passwords: {
+                editore: 'edit123',
+                amministratore: 'admin123'
+            },
             players: [
-                { id: 1, name: 'Marco Rossi', group: 'A' }, { id: 2, name: 'Luca Bianchi', group: 'A' },
-                { id: 3, name: 'Giovanni Verdi', group: 'A' }, { id: 4, name: 'Alessandro Neri', group: 'A' },
-                { id: 5, name: 'Matteo Gialli', group: 'B' }, { id: 6, name: 'Davide Blu', group: 'B' },
-                { id: 7, name: 'Simone Viola', group: 'B' }, { id: 8, name: 'Federico Rosa', group: 'B' }
+                { id: 1, name: 'Marco Rossi', group: 'A' },
+                { id: 2, name: 'Luca Bianchi', group: 'A' },
+                { id: 3, name: 'Giovanni Verdi', group: 'A' },
+                { id: 4, name: 'Alessandro Neri', group: 'A' },
+                { id: 5, name: 'Matteo Gialli', group: 'B' },
+                { id: 6, name: 'Davide Blu', group: 'B' },
+                { id: 7, name: 'Simone Viola', group: 'B' },
+                { id: 8, name: 'Federico Rosa', group: 'B' }
             ],
             matches: [
                 { id: 'm1', group: 'A', player1: 'Marco Rossi', player2: 'Luca Bianchi', date: '2026-11-18', time: '18:00', scoreText: '4-2 4-1', p1Sets: 2, p2Sets: 0, played: true },
@@ -512,6 +519,7 @@
         let generatedAppIconPng = '';
         let isPushingToCloud = false;
 
+        // Formatta la data ISO (YYYY-MM-DD) in formato italiano ben leggibile (es. "Ven 20 Nov")
         function formatItalianMatchDate(dateStr) {
             if (!dateStr || !dateStr.trim()) return '';
             const parts = dateStr.trim().split('-');
@@ -521,68 +529,109 @@
             const day = parseInt(parts[2], 10);
             const d = new Date(year, month, day);
             if (isNaN(d.getTime())) return dateStr;
+
             const days = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
             const months = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
             return `${days[d.getDay()]} ${String(day).padStart(2, '0')} ${months[month]}`;
         }
 
+        // Parse sets automatically from a score string like "4-2 4-1" or "4-2 2-4 10-7"
         function parseSetsFromScoreString(scoreStr) {
             if (!scoreStr || typeof scoreStr !== 'string') return null;
             const tokens = scoreStr.trim().split(/[\s,;\/]+/);
-            let p1Sets = 0, p2Sets = 0, validSetsFound = 0;
+            let p1Sets = 0;
+            let p2Sets = 0;
+            let validSetsFound = 0;
+
             for (const token of tokens) {
                 const match = token.match(/^(\d+)[-:](\d+)(?:\(\d+\))?$/);
                 if (match) {
                     const g1 = parseInt(match[1], 10);
                     const g2 = parseInt(match[2], 10);
-                    if (g1 > g2) { p1Sets++; validSetsFound++; }
-                    else if (g2 > g1) { p2Sets++; validSetsFound++; }
+                    if (g1 > g2) {
+                        p1Sets++;
+                        validSetsFound++;
+                    } else if (g2 > g1) {
+                        p2Sets++;
+                        validSetsFound++;
+                    }
                 }
             }
-            return validSetsFound === 0 ? null : { p1Sets, p2Sets };
+
+            if (validSetsFound === 0) return null;
+            return { p1Sets, p2Sets };
         }
 
+        // Format sets in stacked column layout for clear mobile readability
         function renderStackedSetScores(match) {
-            if (!match.played) return `<span class="text-xs font-extrabold">VS</span>`;
+            if (!match.played) {
+                return `<span class="text-xs font-extrabold">VS</span>`;
+            }
+
             const rawScore = (match.scoreText || '').trim();
             if (rawScore) {
                 const tokens = rawScore.split(/[\s,;\/]+/).filter(Boolean);
                 const parsedSets = tokens.map(tok => {
                     const m = tok.match(/^(\d+)[-:](\d+)(\(\d+\))?$/);
-                    return m ? { g1: m[1], g2: m[2], tb: m[3] || '' } : null;
+                    if (m) {
+                        return {
+                            g1: m[1],
+                            g2: m[2],
+                            tb: m[3] || ''
+                        };
+                    }
+                    return null;
                 }).filter(Boolean);
+
                 if (parsedSets.length > 0) {
                     return `
                         <div class="flex flex-col items-center justify-center divide-y divide-white/15 w-full min-w-[54px]">
                             ${parsedSets.map(s => {
-                                const n1 = parseInt(s.g1, 10), n2 = parseInt(s.g2, 10);
+                                const n1 = parseInt(s.g1, 10);
+                                const n2 = parseInt(s.g2, 10);
                                 const c1 = n1 > n2 ? 'text-amber-300 font-black' : 'text-white/85 font-semibold';
                                 const c2 = n2 > n1 ? 'text-amber-300 font-black' : 'text-white/85 font-semibold';
-                                return `<div class="flex items-center justify-center space-x-1 py-0.5 leading-tight text-[11px] tracking-tight w-full"><span class="${c1}">${s.g1}</span><span class="text-white/40 text-[9px]">-</span><span class="${c2}">${s.g2}${s.tb ? `<span class="text-[8px] font-normal text-white/70">${s.tb}</span>` : ''}</span></div>`;
+                                return `
+                                    <div class="flex items-center justify-center space-x-1 py-0.5 leading-tight text-[11px] tracking-tight w-full">
+                                        <span class="${c1}">${s.g1}</span>
+                                        <span class="text-white/40 text-[9px]">-</span>
+                                        <span class="${c2}">${s.g2}${s.tb ? `<span class="text-[8px] font-normal text-white/70">${s.tb}</span>` : ''}</span>
+                                    </div>
+                                `;
                             }).join('')}
-                        </div>`;
+                        </div>
+                    `;
                 }
+
                 return `<span class="text-[11px] font-extrabold leading-tight block text-center">${rawScore}</span>`;
             }
+
             return `<span class="text-xs font-extrabold">${match.p1Sets}-${match.p2Sets}</span>`;
         }
 
+        // Auto-compute sets & check "Partita conclusa" while typing score
         function autoComputeSetsFromScore() {
             const scoreVal = document.getElementById('match-score-string').value;
             const parsed = parseSetsFromScoreString(scoreVal);
             if (parsed) {
                 document.getElementById('match-p1-sets').value = parsed.p1Sets;
                 document.getElementById('match-p2-sets').value = parsed.p2Sets;
-                if (parsed.p1Sets !== parsed.p2Sets) document.getElementById('match-played').checked = true;
+                if (parsed.p1Sets !== parsed.p2Sets) {
+                    document.getElementById('match-played').checked = true;
+                }
             }
         }
 
+        // Auto-check "Partita conclusa" when set inputs change manually
         function autoCheckPlayedOnSetsChange() {
             const s1 = parseInt(document.getElementById('match-p1-sets').value, 10) || 0;
             const s2 = parseInt(document.getElementById('match-p2-sets').value, 10) || 0;
-            if (s1 > 0 || s2 > 0) document.getElementById('match-played').checked = true;
+            if (s1 > 0 || s2 > 0) {
+                document.getElementById('match-played').checked = true;
+            }
         }
 
+        // Switch active tab view
         function switchTab(tabKey) {
             appState.activeTab = tabKey;
             saveToStorage();
@@ -590,108 +639,179 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        // Notification Toast Helper Function
         function showToast(message, type = 'success') {
             const toast = document.getElementById('toast');
             const toastMsg = document.getElementById('toast-msg');
             const toastIcon = document.getElementById('toast-icon');
             if (!toast || !toastMsg) return;
+
             toastMsg.textContent = message;
             if (toastIcon) {
-                toastIcon.className = type === 'success' ? 'fa-solid fa-circle-check text-tennis-400'
-                    : type === 'info' ? 'fa-solid fa-circle-info text-sky-400'
-                    : 'fa-solid fa-triangle-exclamation text-amber-400';
+                if (type === 'success') {
+                    toastIcon.className = 'fa-solid fa-circle-check text-tennis-400';
+                } else if (type === 'info') {
+                    toastIcon.className = 'fa-solid fa-circle-info text-sky-400';
+                } else {
+                    toastIcon.className = 'fa-solid fa-triangle-exclamation text-amber-400';
+                }
             }
+
             toast.style.opacity = '1';
             toast.style.pointerEvents = 'auto';
-            setTimeout(() => { toast.style.opacity = '0'; toast.style.pointerEvents = 'none'; }, 3000);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.pointerEvents = 'none';
+            }, 3000);
         }
 
+        // Calculate Group Standings dynamically from players and matches
         function calculateGroupStandings(groupLetter) {
             const groupPlayers = appState.players.filter(p => p.group === groupLetter);
             const stats = {};
+
             groupPlayers.forEach(p => {
-                stats[p.name.trim().toLowerCase()] = { name: p.name, played: 0, won: 0, lost: 0, setsWon: 0, setsLost: 0, gamesWon: 0, gamesLost: 0, points: 0 };
+                stats[p.name.trim().toLowerCase()] = {
+                    name: p.name,
+                    played: 0,
+                    won: 0,
+                    lost: 0,
+                    setsWon: 0,
+                    setsLost: 0,
+                    gamesWon: 0,
+                    gamesLost: 0,
+                    points: 0
+                };
             });
-            appState.matches.filter(m => m.group === groupLetter).forEach(m => {
+
+            const groupMatches = appState.matches.filter(m => m.group === groupLetter);
+
+            groupMatches.forEach(m => {
                 let s1 = parseInt(m.p1Sets, 10) || 0;
                 let s2 = parseInt(m.p2Sets, 10) || 0;
+
                 if (s1 === 0 && s2 === 0 && m.scoreText) {
                     const parsed = parseSetsFromScoreString(m.scoreText);
-                    if (parsed) { s1 = parsed.p1Sets; s2 = parsed.p2Sets; }
+                    if (parsed) {
+                        s1 = parsed.p1Sets;
+                        s2 = parsed.p2Sets;
+                    }
                 }
-                if (!(Boolean(m.played) || (s1 !== s2 && (s1 > 0 || s2 > 0)))) return;
-                const p1 = stats[(m.player1 || '').trim().toLowerCase()];
-                const p2 = stats[(m.player2 || '').trim().toLowerCase()];
+
+                const isMatchCompleted = Boolean(m.played) || (s1 !== s2 && (s1 > 0 || s2 > 0));
+                if (!isMatchCompleted) return;
+
+                const key1 = (m.player1 || '').trim().toLowerCase();
+                const key2 = (m.player2 || '').trim().toLowerCase();
+                const p1 = stats[key1];
+                const p2 = stats[key2];
                 if (!p1 || !p2) return;
-                p1.played++; p2.played++;
-                p1.setsWon += s1; p1.setsLost += s2;
-                p2.setsWon += s2; p2.setsLost += s1;
+
+                p1.played++;
+                p2.played++;
+
+                p1.setsWon += s1;
+                p1.setsLost += s2;
+                p2.setsWon += s2;
+                p2.setsLost += s1;
+
                 if (m.scoreText) {
-                    m.scoreText.trim().split(/[\s,;\/]+/).forEach((tok, idx) => {
+                    const setTokens = m.scoreText.trim().split(/[\s,;\/]+/);
+                    setTokens.forEach((tok, idx) => {
                         const gm = tok.match(/^(\d+)[-:](\d+)/);
                         if (gm) {
-                            const g1 = parseInt(gm[1], 10), g2 = parseInt(gm[2], 10);
+                            const g1 = parseInt(gm[1], 10);
+                            const g2 = parseInt(gm[2], 10);
                             if (idx === 2 && (g1 >= 10 || g2 >= 10)) {
                                 if (g1 > g2) { p1.gamesWon += 1; p2.gamesLost += 1; }
                                 else if (g2 > g1) { p2.gamesWon += 1; p1.gamesLost += 1; }
                             } else {
-                                p1.gamesWon += g1; p1.gamesLost += g2;
-                                p2.gamesWon += g2; p2.gamesLost += g1;
+                                p1.gamesWon += g1;
+                                p1.gamesLost += g2;
+                                p2.gamesWon += g2;
+                                p2.gamesLost += g1;
                             }
                         }
                     });
                 }
-                if (s1 > s2) { p1.won++; p2.lost++; p1.points += 3; }
-                else if (s2 > s1) { p2.won++; p1.lost++; p2.points += 3; }
+
+                if (s1 > s2) {
+                    p1.won++;
+                    p2.lost++;
+                    p1.points += 3;
+                } else if (s2 > s1) {
+                    p2.won++;
+                    p1.lost++;
+                    p2.points += 3;
+                }
             });
+
             return Object.values(stats).sort((a, b) => {
                 if (b.points !== a.points) return b.points - a.points;
-                const sd = (b.setsWon - b.setsLost) - (a.setsWon - a.setsLost);
-                if (sd !== 0) return sd;
-                const gd = (b.gamesWon - b.gamesLost) - (a.gamesWon - a.gamesLost);
-                return gd !== 0 ? gd : b.won - a.won;
+                const setDiffA = a.setsWon - a.setsLost;
+                const setDiffB = b.setsWon - b.setsLost;
+                if (setDiffB !== setDiffA) return setDiffB - setDiffA;
+                const gameDiffA = a.gamesWon - a.gamesLost;
+                const gameDiffB = b.gamesWon - b.gamesLost;
+                if (gameDiffB !== gameDiffA) return gameDiffB - gameDiffA;
+                return b.won - a.won;
             });
         }
 
+        // Handle Secret Login Zone Taps
         function handleSecretLoginTap() {
             if (appState.currentUserRole !== 'visualizzatore') return;
             secretLoginTapCount++;
             if (secretLoginTapTimer) clearTimeout(secretLoginTapTimer);
+
             if (secretLoginTapCount >= 3) {
                 isLoginButtonRevealed = true;
                 secretLoginTapCount = 0;
                 renderApp();
                 showToast('Pulsante Accedi sbloccato!', 'success');
             } else {
-                secretLoginTapTimer = setTimeout(() => { secretLoginTapCount = 0; }, 1500);
+                secretLoginTapTimer = setTimeout(() => {
+                    secretLoginTapCount = 0;
+                }, 1500);
             }
         }
 
+        // Parse Cloud Sync URL from Link Query Parameter
         function checkCloudUrlFromQuery() {
             try {
-                const dbParam = new URLSearchParams(window.location.search).get('db');
+                const params = new URLSearchParams(window.location.search);
+                const dbParam = params.get('db');
                 if (dbParam && dbParam.startsWith('http')) {
                     appState.cloudSyncUrl = dbParam.trim();
                     localStorage.setItem('tennis_cup_pro_cloud_url', appState.cloudSyncUrl);
                 } else {
                     const savedUrl = localStorage.getItem('tennis_cup_pro_cloud_url');
-                    if (savedUrl && !appState.cloudSyncUrl) appState.cloudSyncUrl = savedUrl;
+                    if (savedUrl && !appState.cloudSyncUrl) {
+                        appState.cloudSyncUrl = savedUrl;
+                    }
                 }
-            } catch (e) { console.error("Query parse error:", e); }
+            } catch (e) {
+                console.error("Query parse error:", e);
+            }
         }
 
         function getNormalizedCloudEndpoint(rawUrl) {
             if (!rawUrl) return '';
-            const clean = rawUrl.trim().replace(/\/+$/, '');
-            return clean.endsWith('.json') ? clean : `${clean}/tennis_cup_pro_data.json`;
+            let clean = rawUrl.trim().replace(/\/+$/, '');
+            if (!clean.endsWith('.json')) {
+                clean += '/tennis_cup_pro_data.json';
+            }
+            return clean;
         }
 
         async function pushStateToCloud() {
             const endpoint = getNormalizedCloudEndpoint(appState.cloudSyncUrl);
-            if (!endpoint || appState.currentUserRole === 'visualizzatore') return;
+            if (!endpoint) return;
+            if (appState.currentUserRole === 'visualizzatore') return;
+
             isPushingToCloud = true;
             try {
-                const payload = {
+                const payloadToSync = {
                     appVersion: appState.appVersion || APP_VERSION,
                     tournamentName: appState.tournamentName,
                     gamesPerSet: appState.gamesPerSet || 4,
@@ -708,36 +828,57 @@
                     copyrightText: appState.copyrightText,
                     updatedAt: Date.now()
                 };
-                const res = await fetch(endpoint, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-                if (res.ok) lastCloudHash = JSON.stringify(payload.matches) + JSON.stringify(payload.players) + JSON.stringify(payload.playoffs);
-            } catch (e) { console.warn("Cloud push warning:", e); }
-            finally { isPushingToCloud = false; }
+                const res = await fetch(endpoint, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payloadToSync)
+                });
+                if (res.ok) {
+                    lastCloudHash = JSON.stringify(payloadToSync.matches) + JSON.stringify(payloadToSync.players) + JSON.stringify(payloadToSync.playoffs);
+                }
+            } catch (e) {
+                console.warn("Cloud push warning: Offline or connection blocked.", e);
+            } finally {
+                isPushingToCloud = false;
+            }
         }
 
         async function pullStateFromCloud(silent = true) {
             if (isPushingToCloud) return;
             const endpoint = getNormalizedCloudEndpoint(appState.cloudSyncUrl);
             if (!endpoint) return;
+
             try {
-                const res = await fetch(`${endpoint}?t=${Date.now()}`);
+                const res = await fetch(endpoint + '?t=' + Date.now());
                 if (!res.ok) return;
                 const remoteData = await res.json();
                 if (!remoteData || !remoteData.players) return;
+
                 const newHash = JSON.stringify(remoteData.matches) + JSON.stringify(remoteData.players) + JSON.stringify(remoteData.playoffs);
-                const metaChanged = remoteData.tournamentName !== appState.tournamentName || remoteData.gamesPerSet !== appState.gamesPerSet ||
-                    remoteData.themeKey !== appState.themeKey || remoteData.rulesText !== appState.rulesText ||
-                    remoteData.customLogo !== appState.customLogo || remoteData.iconScale !== appState.iconScale ||
-                    (remoteData.appVersion && remoteData.appVersion !== appState.appVersion);
+                const metaChanged = remoteData.tournamentName !== appState.tournamentName ||
+                                    remoteData.gamesPerSet !== appState.gamesPerSet ||
+                                    remoteData.themeKey !== appState.themeKey ||
+                                    remoteData.rulesText !== appState.rulesText ||
+                                    remoteData.customLogo !== appState.customLogo ||
+                                    remoteData.iconScale !== appState.iconScale ||
+                                    (remoteData.appVersion && remoteData.appVersion !== appState.appVersion);
+
                 if (newHash !== lastCloudHash || metaChanged) {
                     lastCloudHash = newHash;
+                    const preservedRole = appState.currentUserRole;
+                    const preservedTab = appState.activeTab;
+                    const preservedFilter = appState.viewerSelectedPlayer;
+                    const preservedUrl = appState.cloudSyncUrl;
+
                     appState = Object.assign({}, appState, remoteData, {
-                        currentUserRole: appState.currentUserRole,
-                        activeTab: appState.activeTab,
-                        viewerSelectedPlayer: appState.viewerSelectedPlayer,
-                        cloudSyncUrl: appState.cloudSyncUrl
+                        currentUserRole: preservedRole,
+                        activeTab: preservedTab,
+                        viewerSelectedPlayer: preservedFilter,
+                        cloudSyncUrl: preservedUrl
                     });
                     if (!appState.gamesPerSet) appState.gamesPerSet = 4;
                     normalizePlayoffsState();
+
                     localStorage.setItem('tennis_cup_pro_state_v2', JSON.stringify(appState));
                     renderApp();
                     checkAppVersionUpdate();
@@ -746,24 +887,29 @@
                     showToast('Torneo già aggiornato all\'ultima versione.', 'info');
                 }
             } catch (e) {
-                if (!silent) showToast('Impossibile contattare il server (Offline).', 'info');
+                if (!silent) showToast('Impossibile contattare il server di sincronizzazione (Offline).', 'info');
             }
         }
 
-        function manualCloudPull() { pullStateFromCloud(false); }
+        function manualCloudPull() {
+            pullStateFromCloud(false);
+        }
 
         function startCloudPolling() {
             if (cloudPollInterval) clearInterval(cloudPollInterval);
             if (appState.cloudSyncUrl) {
                 pullStateFromCloud(true);
-                cloudPollInterval = setInterval(() => pullStateFromCloud(true), 8000);
+                cloudPollInterval = setInterval(() => {
+                    pullStateFromCloud(true);
+                }, 8000);
             }
         }
 
         function saveCloudSyncConfig(event) {
             event.preventDefault();
             if (appState.currentUserRole !== 'amministratore') return;
-            const rawVal = (document.getElementById('admin-cloud-url')?.value || '').trim();
+            const input = document.getElementById('admin-cloud-url');
+            const rawVal = input ? input.value.trim() : '';
             appState.cloudSyncUrl = rawVal;
             if (rawVal) {
                 localStorage.setItem('tennis_cup_pro_cloud_url', rawVal);
@@ -781,14 +927,17 @@
 
         function copySharedPlayerLink() {
             const baseUrl = window.location.href.split('?')[0];
-            const shareUrl = appState.cloudSyncUrl ? `${baseUrl}?db=${encodeURIComponent(appState.cloudSyncUrl)}` : baseUrl;
+            const shareUrl = appState.cloudSyncUrl
+                ? `${baseUrl}?db=${encodeURIComponent(appState.cloudSyncUrl)}`
+                : baseUrl;
+
             const tempInput = document.createElement('input');
             tempInput.value = shareUrl;
             document.body.appendChild(tempInput);
             tempInput.select();
             document.execCommand('copy');
             document.body.removeChild(tempInput);
-            showToast('Link condivisibile copiato!', 'success');
+            showToast('Link condivisibile copiato! Invialo su WhatsApp ai giocatori.', 'success');
         }
 
         function buildPaletteFromHex(hex) {
@@ -796,8 +945,11 @@
             const r = parseInt(cleanHex.substring(0, 2), 16) || 2;
             const g = parseInt(cleanHex.substring(2, 4), 16) || 132;
             const b = parseInt(cleanHex.substring(4, 6), 16) || 199;
+
             const mix = (c, target, weight) => Math.round(c + (target - c) * weight);
-            const toHex = (nr, ng, nb) => '#' + [nr, ng, nb].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
+            const toHex = (nr, ng, nb) =>
+                '#' + [nr, ng, nb].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
+
             return {
                 50: toHex(mix(r, 255, 0.92), mix(g, 255, 0.92), mix(b, 255, 0.92)),
                 100: toHex(mix(r, 255, 0.84), mix(g, 255, 0.84), mix(b, 255, 0.84)),
@@ -815,65 +967,106 @@
             const palette = (appState.themeKey === 'custom' && appState.customThemeHex)
                 ? buildPaletteFromHex(appState.customThemeHex)
                 : (THEME_PALETTES[appState.themeKey] || THEME_PALETTES.sky);
+
+            const root = document.documentElement;
             [50, 100, 200, 400, 500, 600, 700, 800, 900].forEach(shade => {
-                document.documentElement.style.setProperty(`--tennis-${shade}`, palette[shade]);
+                root.style.setProperty(`--tennis-${shade}`, palette[shade]);
             });
-            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', palette[700]);
+
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (metaTheme) metaTheme.setAttribute('content', palette[700]);
         }
 
         function setPresetTheme(key) {
-            if (appState.currentUserRole !== 'amministratore') return showToast('Azione riservata all\'Amministratore.', 'info');
+            if (appState.currentUserRole !== 'amministratore') {
+                showToast('Azione riservata esclusivamente al profilo Amministratore.', 'info');
+                return;
+            }
             if (THEME_PALETTES[key]) {
                 appState.themeKey = key;
                 appState.customThemeHex = THEME_PALETTES[key][600];
-                saveToStorage(); applyAppTheme(); applyAppLogoToAllParts(); renderApp();
+                saveToStorage();
+                applyAppTheme();
+                applyAppLogoToAllParts();
+                renderApp();
                 showToast(`Tonalità "${THEME_PALETTES[key].name}" applicata!`, 'success');
             }
         }
 
         function setCustomThemeColor(hexValue) {
-            if (appState.currentUserRole !== 'amministratore') return showToast('Azione riservata all\'Amministratore.', 'info');
-            appState.themeKey = 'custom'; appState.customThemeHex = hexValue;
-            saveToStorage(); applyAppTheme(); applyAppLogoToAllParts(); renderApp();
-            showToast('Colore personalizzato applicato!', 'success');
+            if (appState.currentUserRole !== 'amministratore') {
+                showToast('Azione riservata esclusivamente al profilo Amministratore.', 'info');
+                return;
+            }
+            appState.themeKey = 'custom';
+            appState.customThemeHex = hexValue;
+            saveToStorage();
+            applyAppTheme();
+            applyAppLogoToAllParts();
+            renderApp();
+            showToast('Colore personalizzato applicato a tutta l\'interfaccia!', 'success');
         }
 
+        // Genera un'icona PNG 512x512 con sfondo pieno e safe-zone per evitare tagli sui launcher smartphone
         function generatePaddedPngIcon(sourceSrc, scaleFactor = 0.78) {
             return new Promise((resolve) => {
                 const canvas = document.createElement('canvas');
                 const size = 512;
-                canvas.width = size; canvas.height = size;
+                canvas.width = size;
+                canvas.height = size;
                 const ctx = canvas.getContext('2d');
-                ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, size, size);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, size, size);
+
                 const img = new Image();
                 img.crossOrigin = 'anonymous';
                 img.onload = function() {
                     const safeSize = size * scaleFactor;
                     const offset = (size - safeSize) / 2;
+
                     ctx.save();
-                    ctx.beginPath(); ctx.arc(size / 2, size / 2, safeSize / 2, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+                    ctx.beginPath();
+                    ctx.arc(size / 2, size / 2, safeSize / 2, 0, Math.PI * 2);
+                    ctx.closePath();
+                    ctx.clip();
                     ctx.drawImage(img, offset, offset, safeSize, safeSize);
                     ctx.restore();
+
                     resolve(canvas.toDataURL('image/png', 0.95));
                 };
-                img.onerror = () => resolve(sourceSrc);
+                img.onerror = function() {
+                    resolve(sourceSrc);
+                };
                 img.src = sourceSrc;
             });
         }
 
+        // Apply active logo across Header, Favicon, Apple Touch Icon & PWA Manifest
         async function applyAppLogoToAllParts() {
             const activeLogo = appState.customLogo || WIMBLEDON_FLORIDIA_LOGO;
+            const scaleFactor = appState.iconScale || 0.78;
+
             const headerLogoEl = document.getElementById('header-app-logo');
-            if (headerLogoEl) headerLogoEl.innerHTML = `<img src="${activeLogo}" alt="Logo ASD Wimbledon Floridia" class="w-full h-full object-contain rounded-full">`;
-            const pngIcon = await generatePaddedPngIcon(activeLogo, appState.iconScale || 0.78);
+            if (headerLogoEl) {
+                headerLogoEl.innerHTML = `<img src="${activeLogo}" alt="Logo ASD Wimbledon Floridia" class="w-full h-full object-contain rounded-full">`;
+            }
+
+            const pngIcon = await generatePaddedPngIcon(activeLogo, scaleFactor);
             generatedAppIconPng = pngIcon;
-            document.getElementById('apple-touch-icon')?.setAttribute('href', pngIcon);
-            document.getElementById('favicon-link')?.setAttribute('href', pngIcon);
+
+            const appleTouch = document.getElementById('apple-touch-icon');
+            if (appleTouch) appleTouch.setAttribute('href', pngIcon);
+            const favicon = document.getElementById('favicon-link');
+            if (favicon) favicon.setAttribute('href', pngIcon);
+
             const previewImg = document.getElementById('home-icon-live-preview');
             if (previewImg) previewImg.src = pngIcon;
+
             initPWA(pngIcon);
         }
 
+        // Initialize PWA manifest with proper PNG 512x512 & safe-zone
         function initPWA(iconDataUrl) {
             try {
                 const finalIcon = iconDataUrl || generatedAppIconPng || appState.customLogo || WIMBLEDON_FLORIDIA_LOGO;
@@ -889,38 +1082,78 @@
                     background_color: "#ffffff",
                     theme_color: palette[700],
                     icons: [
-                        { src: finalIcon, sizes: "192x192", type: iconType, purpose: "any" },
-                        { src: finalIcon, sizes: "512x512", type: iconType, purpose: "any maskable" }
+                        {
+                            src: finalIcon,
+                            sizes: "192x192",
+                            type: iconType,
+                            purpose: "any"
+                        },
+                        {
+                            src: finalIcon,
+                            sizes: "512x512",
+                            type: iconType,
+                            purpose: "any maskable"
+                        }
                     ]
                 };
-                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-                document.getElementById('pwa-manifest')?.setAttribute('href', URL.createObjectURL(blob));
-            } catch (e) { console.error("PWA error:", e); }
+                const stringManifest = JSON.stringify(manifest);
+                const blob = new Blob([stringManifest], { type: 'application/json' });
+                const manifestURL = URL.createObjectURL(blob);
+                const manifestTag = document.getElementById('pwa-manifest');
+                if (manifestTag) manifestTag.setAttribute('href', manifestURL);
+            } catch (e) {
+                console.error("PWA error:", e);
+            }
         }
 
         function setIconScale(newScale) {
             if (appState.currentUserRole !== 'amministratore') return;
             appState.iconScale = parseFloat(newScale) || 0.78;
-            saveToStorage(); applyAppLogoToAllParts(); renderApp();
-            showToast('Dimensione icona aggiornata!', 'success');
+            saveToStorage();
+            applyAppLogoToAllParts();
+            renderApp();
+            showToast('Dimensione icona smartphone aggiornata!', 'success');
         }
 
         function handleCustomLogoUpload(event) {
-            if (appState.currentUserRole !== 'amministratore') return showToast('Azione riservata all\'Amministratore.', 'info');
+            if (appState.currentUserRole !== 'amministratore') {
+                showToast('Azione riservata esclusivamente al profilo Amministratore.', 'info');
+                return;
+            }
             const file = event.target.files[0];
             if (!file) return;
+
             const reader = new FileReader();
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    canvas.width = 512; canvas.height = 512;
+                    const size = 512;
+                    canvas.width = size;
+                    canvas.height = size;
                     const ctx = canvas.getContext('2d');
-                    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 512, 512);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, size, size);
+
                     const minSide = Math.min(img.width, img.height);
-                    ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, 512, 512);
-                    appState.customLogo = canvas.toDataURL('image/png', 0.95);
-                    saveToStorage(); applyAppLogoToAllParts(); renderApp();
+                    const sx = (img.width - minSide) / 2;
+                    const sy = (img.height - minSide) / 2;
+
+                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                    const resizedDataUrl = canvas.toDataURL('image/png', 0.95);
+
+                    appState.customLogo = resizedDataUrl;
+                    saveToStorage();
+                    applyAppLogoToAllParts();
+                    renderApp();
+                    showToast('Nuovo logo ridimensionato e applicato!', 'success');
+                };
+                img.onerror = function() {
+                    appState.customLogo = e.target.result;
+                    saveToStorage();
+                    applyAppLogoToAllParts();
+                    renderApp();
                     showToast('Nuovo logo applicato!', 'success');
                 };
                 img.src = e.target.result;
@@ -929,10 +1162,15 @@
         }
 
         function setPresetLogo(presetKey) {
-            if (appState.currentUserRole !== 'amministratore') return showToast('Azione riservata all\'Amministratore.', 'info');
+            if (appState.currentUserRole !== 'amministratore') {
+                showToast('Azione riservata esclusivamente al profilo Amministratore.', 'info');
+                return;
+            }
             if (PRESET_LOGOS[presetKey]) {
                 appState.customLogo = PRESET_LOGOS[presetKey];
-                saveToStorage(); applyAppLogoToAllParts(); renderApp();
+                saveToStorage();
+                applyAppLogoToAllParts();
+                renderApp();
                 showToast('Logo applicato!', 'success');
             }
         }
@@ -941,171 +1179,276 @@
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            document.getElementById('pwa-install-banner')?.classList.remove('hidden');
+            const btn = document.getElementById('pwa-install-banner');
+            if (btn) btn.classList.remove('hidden');
         });
 
         async function triggerPwaInstall() {
             if (deferredPrompt) {
                 deferredPrompt.prompt();
                 const { outcome } = await deferredPrompt.userChoice;
-                if (outcome === 'accepted') showToast('Applicazione installata!', 'success');
+                if (outcome === 'accepted') {
+                    showToast('Applicazione installata con successo!', 'success');
+                }
                 deferredPrompt = null;
-                document.getElementById('pwa-install-banner')?.classList.add('hidden');
+                const btn = document.getElementById('pwa-install-banner');
+                if (btn) btn.classList.add('hidden');
             } else {
-                showToast('Usa il menu del browser e seleziona "Aggiungi a schermata Home".', 'info');
+                showToast('Per installare, usa il menu del browser e seleziona "Aggiungi a schermata Home".', 'info');
             }
         }
 
+        // Normalizza la struttura del tabellone eliminando vecchi quarti o riferimenti Q1/Q2
         function normalizePlayoffsState() {
             if (!appState.playoffs || typeof appState.playoffs !== 'object') {
                 appState.playoffs = JSON.parse(JSON.stringify(DEFAULT_STATE.playoffs));
                 return;
             }
-            delete appState.playoffs.quarterfinals;
+            if (appState.playoffs.quarterfinals) {
+                delete appState.playoffs.quarterfinals;
+            }
             if (!Array.isArray(appState.playoffs.semifinals) || appState.playoffs.semifinals.length !== 2) {
                 appState.playoffs.semifinals = JSON.parse(JSON.stringify(DEFAULT_STATE.playoffs.semifinals));
+            } else {
+                const sf1 = appState.playoffs.semifinals[0];
+                const sf2 = appState.playoffs.semifinals[1];
+                if (!sf1.player1 || sf1.player1.includes('Q1') || sf1.player1.includes('Vincente 1')) sf1.player1 = '1° Girone A';
+                if (!sf1.player2 || sf1.player2.includes('Q2') || sf1.player2.includes('Q4') || sf1.player2.includes('Secondo 2')) sf1.player2 = '2° Girone B';
+                if (!sf2.player1 || sf2.player1.includes('Q2') || sf2.player1.includes('Q3') || sf2.player1.includes('Vincente 2')) sf2.player1 = '1° Girone B';
+                if (!sf2.player2 || sf2.player2.includes('Q3') || sf2.player2.includes('Q4') || sf2.player2.includes('Secondo 1')) sf2.player2 = '2° Girone A';
             }
             if (!Array.isArray(appState.playoffs.final) || appState.playoffs.final.length !== 1) {
                 appState.playoffs.final = JSON.parse(JSON.stringify(DEFAULT_STATE.playoffs.final));
             } else {
-                appState.playoffs.final[0].label = 'Finalissima (1° - 2° Posto)';
+                const f1 = appState.playoffs.final[0];
+                f1.label = 'Finalissima (1° - 2° Posto)';
+                if (!f1.player1 || f1.player1 === 'Vincente SF1') f1.player1 = 'Vincente Semifinale 1';
+                if (!f1.player2 || f1.player2 === 'Vincente SF2') f1.player2 = 'Vincente Semifinale 2';
             }
         }
 
         function checkAppVersionUpdate() {
             const installedVer = localStorage.getItem('tennis_cup_pro_installed_version');
             const targetVer = appState.appVersion || APP_VERSION;
-            if (!installedVer) { localStorage.setItem('tennis_cup_pro_installed_version', targetVer); return; }
+
+            if (!installedVer) {
+                localStorage.setItem('tennis_cup_pro_installed_version', targetVer);
+                return;
+            }
+
             if (installedVer !== targetVer) {
+                const modal = document.getElementById('app-update-modal');
                 const verText = document.getElementById('app-update-version-text');
-                if (verText) verText.innerHTML = `È disponibile la nuova versione <strong>v${targetVer}</strong> (installata: v${installedVer}).`;
-                document.getElementById('app-update-modal')?.classList.remove('hidden');
+                if (verText) {
+                    verText.innerHTML = `È disponibile la nuova versione <strong>v${targetVer}</strong> (installata: v${installedVer}) con aggiornamenti alla struttura dell'applicazione.`;
+                }
+                if (modal) modal.classList.remove('hidden');
             }
         }
 
-        function dismissUpdateModal() { document.getElementById('app-update-modal')?.classList.add('hidden'); }
+        function dismissUpdateModal() {
+            const modal = document.getElementById('app-update-modal');
+            if (modal) modal.classList.add('hidden');
+        }
 
         async function confirmAppUpdateAndReinstall() {
-            localStorage.setItem('tennis_cup_pro_installed_version', appState.appVersion || APP_VERSION);
+            const targetVersion = appState.appVersion || APP_VERSION;
+            localStorage.setItem('tennis_cup_pro_installed_version', targetVersion);
             dismissUpdateModal();
-            if (deferredPrompt) await triggerPwaInstall();
-            setTimeout(() => forceAppCodeReload(), 900);
+
+            if (deferredPrompt) {
+                await triggerPwaInstall();
+            } else {
+                showToast('Aggiornamento pacchetto avviato! Aggiungi nuovamente l\'app alla schermata Home.', 'info');
+            }
+            setTimeout(() => {
+                forceAppCodeReload();
+            }, 900);
         }
 
         function publishNewAppVersionAlert() {
             if (appState.currentUserRole !== 'amministratore') return;
             const currentVer = (appState.appVersion || APP_VERSION).split('.');
-            const nextVer = `${currentVer[0] || '2'}.${currentVer[1] || '6'}.${(parseInt(currentVer[2], 10) || 0) + 1}`;
+            const patch = (parseInt(currentVer[2], 10) || 0) + 1;
+            const nextVer = `${currentVer[0] || '2'}.${currentVer[1] || '6'}.${patch}`;
+
             appState.appVersion = nextVer;
             localStorage.setItem('tennis_cup_pro_installed_version', nextVer);
-            saveToStorage(); renderApp();
-            showToast(`Notifica aggiornamento v${nextVer} inviata!`, 'success');
+            saveToStorage();
+            renderApp();
+            showToast(`Notifica aggiornamento v${nextVer} inviata a tutti i dispositivi!`, 'success');
         }
 
         function loadFromStorage() {
             const saved = localStorage.getItem('tennis_cup_pro_state_v2');
-            if (!saved) return;
-            try {
-                const parsed = JSON.parse(saved);
-                appState = Object.assign({}, DEFAULT_STATE, parsed);
-                if (!appState.customLogo) appState.customLogo = WIMBLEDON_FLORIDIA_LOGO;
-                if (!appState.iconScale) appState.iconScale = 0.78;
-                if (!appState.gamesPerSet) appState.gamesPerSet = 4;
-                normalizePlayoffsState();
-            } catch (e) { console.error("Error reading storage:", e); }
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    appState = Object.assign({}, DEFAULT_STATE, parsed);
+                    if (!appState.customLogo) appState.customLogo = WIMBLEDON_FLORIDIA_LOGO;
+                    if (!appState.iconScale) appState.iconScale = 0.78;
+                    if (!appState.gamesPerSet) appState.gamesPerSet = 4;
+                    normalizePlayoffsState();
+                } catch (e) {
+                    console.error("Error reading storage:", e);
+                }
+            }
         }
 
         function saveToStorage() {
             localStorage.setItem('tennis_cup_pro_state_v2', JSON.stringify(appState));
-            if (appState.cloudSyncUrl && appState.currentUserRole !== 'visualizzatore') pushStateToCloud();
+            if (appState.cloudSyncUrl && appState.currentUserRole !== 'visualizzatore') {
+                pushStateToCloud();
+            }
         }
 
         function saveAllChangesManual() {
             saveToStorage();
             if (appState.cloudSyncUrl && appState.currentUserRole !== 'visualizzatore') {
                 pushStateToCloud();
-                showToast('Modifiche salvate e sincronizzate online!', 'success');
+                showToast('Modifiche salvate e sincronizzate online con successo!', 'success');
             } else {
-                showToast('Modifiche salvate sul dispositivo!', 'success');
+                showToast('Modifiche salvate con successo sul dispositivo!', 'success');
             }
         }
 
         function verifyRolePassword(event) {
             event.preventDefault();
             const roleToActivate = pendingLoginRole;
-            const enteredPwd = (document.getElementById('role-password-input')?.value || '').trim();
+            const pwdInput = document.getElementById('role-password-input');
+            const errEl = document.getElementById('login-error-msg');
+            const enteredPwd = pwdInput ? pwdInput.value.trim() : '';
             const correctPwd = appState.passwords[roleToActivate] || (roleToActivate === 'editore' ? 'edit123' : 'admin123');
+
             if (enteredPwd === correctPwd) {
                 appState.currentUserRole = roleToActivate;
-                closeLoginModal(); saveToStorage(); renderApp();
-                showToast(`Accesso effettuato come ${roleToActivate.toUpperCase()}`, 'success');
+                closeLoginModal();
+                saveToStorage();
+                renderApp();
+                showToast(`Accesso effettuato con successo come ${roleToActivate.toUpperCase()}`, 'success');
             } else {
-                document.getElementById('login-error-msg')?.classList.remove('hidden');
+                if (errEl) errEl.classList.remove('hidden');
             }
         }
 
         function logoutRole() {
             appState.currentUserRole = 'visualizzatore';
-            isLoginButtonRevealed = false; secretLoginTapCount = 0;
-            saveToStorage(); renderApp();
+            isLoginButtonRevealed = false;
+            secretLoginTapCount = 0;
+            saveToStorage();
+            renderApp();
             showToast('Sei tornato alla modalità Visualizzatore.', 'info');
         }
 
-        function openLoginModal() { document.getElementById('login-modal')?.classList.remove('hidden'); resetLoginModalView(); }
-        function closeLoginModal() { document.getElementById('login-modal')?.classList.add('hidden'); resetLoginModalView(); }
+        function openLoginModal() {
+            const modal = document.getElementById('login-modal');
+            if (modal) modal.classList.remove('hidden');
+            resetLoginModalView();
+        }
+
+        function closeLoginModal() {
+            const modal = document.getElementById('login-modal');
+            if (modal) modal.classList.add('hidden');
+            resetLoginModalView();
+        }
 
         function selectRoleForLogin(role) {
             if (role === 'visualizzatore') {
                 appState.currentUserRole = 'visualizzatore';
-                closeLoginModal(); saveToStorage(); renderApp();
-                showToast('Modalità Visualizzatore attiva.', 'success');
+                closeLoginModal();
+                saveToStorage();
+                renderApp();
+                showToast('Sei passato alla modalità Visualizzatore.', 'success');
                 return;
             }
+
             pendingLoginRole = role;
-            document.getElementById('role-selection-list')?.classList.add('hidden');
-            document.getElementById('password-verification-box')?.classList.remove('hidden');
-            const label = document.getElementById('selected-role-label');
-            if (label) label.textContent = role;
-            const icon = document.getElementById('selected-role-icon');
-            if (icon) icon.className = role === 'amministratore' ? 'fa-solid fa-user-shield text-tennis-600' : 'fa-solid fa-pen-to-square text-amber-600';
-            const input = document.getElementById('role-password-input');
-            if (input) { input.value = ''; input.focus(); }
-            document.getElementById('login-error-msg')?.classList.add('hidden');
+            const roleSelectionList = document.getElementById('role-selection-list');
+            const verificationBox = document.getElementById('password-verification-box');
+            const selectedLabel = document.getElementById('selected-role-label');
+            const selectedIcon = document.getElementById('selected-role-icon');
+            const pwdInput = document.getElementById('role-password-input');
+            const errEl = document.getElementById('login-error-msg');
+
+            if (roleSelectionList) roleSelectionList.classList.add('hidden');
+            if (verificationBox) verificationBox.classList.remove('hidden');
+            if (selectedLabel) selectedLabel.textContent = role;
+            if (selectedIcon) {
+                selectedIcon.className = role === 'amministratore' ? 'fa-solid fa-user-shield text-tennis-600' : 'fa-solid fa-pen-to-square text-amber-600';
+            }
+            if (pwdInput) {
+                pwdInput.value = '';
+                pwdInput.focus();
+            }
+            if (errEl) errEl.classList.add('hidden');
         }
 
         function resetLoginModalView() {
             pendingLoginRole = null;
-            document.getElementById('role-selection-list')?.classList.remove('hidden');
-            document.getElementById('password-verification-box')?.classList.add('hidden');
-            document.getElementById('login-error-msg')?.classList.add('hidden');
+            const roleSelectionList = document.getElementById('role-selection-list');
+            const verificationBox = document.getElementById('password-verification-box');
+            const pwdInput = document.getElementById('role-password-input');
+            const errEl = document.getElementById('login-error-msg');
+
+            if (roleSelectionList) roleSelectionList.classList.remove('hidden');
+            if (verificationBox) verificationBox.classList.add('hidden');
+            if (pwdInput) pwdInput.value = '';
+            if (errEl) errEl.classList.add('hidden');
         }
 
         function togglePasswordVisibility() {
-            const input = document.getElementById('role-password-input');
-            const icon = document.getElementById('pwd-eye-icon');
-            if (!input) return;
-            input.type = input.type === 'password' ? 'text' : 'password';
-            if (icon) icon.className = input.type === 'text' ? 'fa-solid fa-eye-slash text-xs' : 'fa-solid fa-eye text-xs';
+            const pwdInput = document.getElementById('role-password-input');
+            const eyeIcon = document.getElementById('pwd-eye-icon');
+            if (!pwdInput) return;
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                if (eyeIcon) eyeIcon.className = 'fa-solid fa-eye-slash text-xs';
+            } else {
+                pwdInput.type = 'password';
+                if (eyeIcon) eyeIcon.className = 'fa-solid fa-eye text-xs';
+            }
         }
 
         function toggleAdminPwdVisibility(inputId, iconId) {
-            const input = document.getElementById(inputId);
-            const icon = document.getElementById(iconId);
-            if (!input) return;
-            input.type = input.type === 'password' ? 'text' : 'password';
-            if (icon) icon.className = input.type === 'text' ? 'fa-solid fa-eye-slash text-xs' : 'fa-solid fa-eye text-xs';
+            const pwdInput = document.getElementById(inputId);
+            const eyeIcon = document.getElementById(iconId);
+            if (!pwdInput) return;
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                if (eyeIcon) eyeIcon.className = 'fa-solid fa-eye-slash text-xs';
+            } else {
+                pwdInput.type = 'password';
+                if (eyeIcon) eyeIcon.className = 'fa-solid fa-eye text-xs';
+            }
         }
 
         function openMatchModal(matchId, stageType = 'group') {
-            if (appState.currentUserRole === 'visualizzatore') return showToast('Accesso riservato a Editori e Amministratori.', 'info');
-            const match = stageType === 'group' ? appState.matches.find(m => m.id === matchId)
-                : stageType === 'semifinal' ? appState.playoffs.semifinals.find(s => s.id === matchId)
-                : appState.playoffs.final.find(f => f.id === matchId);
+            if (appState.currentUserRole === 'visualizzatore') {
+                showToast('Accesso riservato a Editori e Amministratori per modificare i risultati.', 'info');
+                return;
+            }
+
+            let match = null;
+            if (stageType === 'group') {
+                match = appState.matches.find(m => m.id === matchId);
+            } else if (stageType === 'semifinal') {
+                match = appState.playoffs.semifinals.find(s => s.id === matchId);
+            } else if (stageType === 'final') {
+                match = appState.playoffs.final.find(f => f.id === matchId);
+            }
+
             if (!match) return;
+
             const gps = parseInt(appState.gamesPerSet, 10) || 4;
             const tbAt = Math.max(1, gps - 1);
+            const sampleScore = gps === 4 ? '4-2 2-4 10-7' : (gps === 6 ? '6-4 3-6 10-7' : `${gps}-2 2-${gps} 10-7`);
+            const samplePlaceholder = gps === 4 ? '4-2 4-1' : (gps === 6 ? '6-4 6-3' : `${gps}-2 ${gps}-1`);
+
             const scoreLabel = document.getElementById('match-score-label');
-            if (scoreLabel) scoreLabel.textContent = `Punteggio (${gps} game, TB sul ${tbAt}-${tbAt})`;
+            const scoreInput = document.getElementById('match-score-string');
+            if (scoreLabel) scoreLabel.textContent = `Punteggio (${gps} game, TB sul ${tbAt}-${tbAt} • es. ${sampleScore})`;
+            if (scoreInput) scoreInput.placeholder = samplePlaceholder;
+
             document.getElementById('match-id').value = match.id;
             document.getElementById('match-stage-type').value = stageType;
             document.getElementById('modal-player1').textContent = match.player1;
@@ -1118,15 +1461,18 @@
             document.getElementById('match-p1-sets').value = match.p1Sets || 0;
             document.getElementById('match-p2-sets').value = match.p2Sets || 0;
             document.getElementById('match-played').checked = match.played || false;
+
             document.getElementById('match-modal').classList.remove('hidden');
         }
 
-        function closeMatchModal() { document.getElementById('match-modal')?.classList.add('hidden'); }
+        function closeMatchModal() {
+            document.getElementById('match-modal').classList.add('hidden');
+        }
 
         function clearMatchSchedule() {
             document.getElementById('match-date').value = '';
             document.getElementById('match-time').value = '';
-            showToast('Data e ora azzerate.', 'info');
+            showToast('Data e ora azzerate. Premi "Salva Risultato" per confermare.', 'info');
         }
 
         function resetSingleMatch() {
@@ -1136,7 +1482,10 @@
             document.getElementById('match-p1-sets').value = 0;
             document.getElementById('match-p2-sets').value = 0;
             document.getElementById('match-played').checked = false;
-            saveMatchResult({ preventDefault: () => {} });
+
+            const fakeEvent = { preventDefault: function() {} };
+            saveMatchResult(fakeEvent);
+            showToast('Incontro resettato completamente ("Da definire").', 'info');
         }
 
         function saveMatchResult(event) {
@@ -1149,135 +1498,330 @@
             let p1Sets = parseInt(document.getElementById('match-p1-sets').value, 10) || 0;
             let p2Sets = parseInt(document.getElementById('match-p2-sets').value, 10) || 0;
             let played = document.getElementById('match-played').checked;
+
             if (p1Sets === 0 && p2Sets === 0 && scoreText) {
                 const parsed = parseSetsFromScoreString(scoreText);
-                if (parsed) { p1Sets = parsed.p1Sets; p2Sets = parsed.p2Sets; }
+                if (parsed) {
+                    p1Sets = parsed.p1Sets;
+                    p2Sets = parsed.p2Sets;
+                }
             }
-            if (p1Sets !== p2Sets && (p1Sets > 0 || p2Sets > 0)) played = true;
+
+            if (p1Sets !== p2Sets && (p1Sets > 0 || p2Sets > 0)) {
+                played = true;
+            }
 
             if (stageType === 'group') {
                 const m = appState.matches.find(item => item.id === matchId);
-                if (m) Object.assign(m, { date, time, scoreText, p1Sets, p2Sets, played });
+                if (m) {
+                    m.date = date;
+                    m.time = time;
+                    m.scoreText = scoreText;
+                    m.p1Sets = p1Sets;
+                    m.p2Sets = p2Sets;
+                    m.played = played;
+                }
                 autoSyncSemifinalsFromStandings(false);
             } else if (stageType === 'semifinal') {
                 const s = appState.playoffs.semifinals.find(item => item.id === matchId);
                 if (s) {
-                    Object.assign(s, { date, time, scoreText, p1Sets, p2Sets, played, winner: played ? (p1Sets > p2Sets ? s.player1 : s.player2) : '' });
+                    s.date = date;
+                    s.time = time;
+                    s.scoreText = scoreText;
+                    s.p1Sets = p1Sets;
+                    s.p2Sets = p2Sets;
+                    s.played = played;
+                    if (played) {
+                        s.winner = p1Sets > p2Sets ? s.player1 : s.player2;
+                    } else {
+                        s.winner = '';
+                    }
                     updatePlayoffProgression();
                 }
             } else if (stageType === 'final') {
                 const f = appState.playoffs.final.find(item => item.id === matchId);
-                if (f) Object.assign(f, { date, time, scoreText, p1Sets, p2Sets, played, winner: played ? (p1Sets > p2Sets ? f.player1 : f.player2) : '' });
+                if (f) {
+                    f.date = date;
+                    f.time = time;
+                    f.scoreText = scoreText;
+                    f.p1Sets = p1Sets;
+                    f.p2Sets = p2Sets;
+                    f.played = played;
+                    if (played) {
+                        f.winner = p1Sets > p2Sets ? f.player1 : f.player2;
+                    } else {
+                        f.winner = '';
+                    }
+                }
             }
-            saveToStorage(); closeMatchModal(); renderApp();
-            showToast('Risultato salvato!', 'success');
+
+            saveToStorage();
+            closeMatchModal();
+            renderApp();
+            showToast('Risultato e classifica aggiornati con successo!', 'success');
         }
 
         function updatePlayoffProgression() {
-            const s = appState.playoffs.semifinals, f = appState.playoffs.final;
+            const s = appState.playoffs.semifinals;
+            const f = appState.playoffs.final;
+
             if (f[0] && s[0]) f[0].player1 = s[0].winner || 'Vincente Semifinale 1';
             if (f[0] && s[1]) f[0].player2 = s[1].winner || 'Vincente Semifinale 2';
         }
 
+        // Sincronizza automaticamente i nomi delle semifinali con i primi 2 classificati di ogni girone
         function autoSyncSemifinalsFromStandings(force = false) {
-            if (!appState.playoffs?.semifinals || appState.playoffs.semifinals.length < 2) return false;
+            if (!appState.playoffs || !Array.isArray(appState.playoffs.semifinals) || appState.playoffs.semifinals.length < 2) {
+                return false;
+            }
             const groups = [...new Set(appState.players.map(p => p.group))].sort();
             if (groups.length < 2) return false;
-            const aPlayed = appState.matches.some(m => m.group === groups[0] && (m.played || m.p1Sets > 0 || m.p2Sets > 0));
-            const bPlayed = appState.matches.some(m => m.group === groups[1] && (m.played || m.p1Sets > 0 || m.p2Sets > 0));
-            if (!force && !aPlayed && !bPlayed) return false;
-            const stA = calculateGroupStandings(groups[0]), stB = calculateGroupStandings(groups[1]);
-            const [sf1, sf2] = appState.playoffs.semifinals;
+
+            const groupAMatchesPlayed = appState.matches.some(m => m.group === groups[0] && (m.played || m.p1Sets > 0 || m.p2Sets > 0));
+            const groupBMatchesPlayed = appState.matches.some(m => m.group === groups[1] && (m.played || m.p1Sets > 0 || m.p2Sets > 0));
+
+            if (!force && !groupAMatchesPlayed && !groupBMatchesPlayed) return false;
+
+            const standingsA = calculateGroupStandings(groups[0]);
+            const standingsB = calculateGroupStandings(groups[1]);
+
+            const p1A = (groupAMatchesPlayed && standingsA[0]) ? standingsA[0].name : '1° Girone A';
+            const p2A = (groupAMatchesPlayed && standingsA[1]) ? standingsA[1].name : '2° Girone A';
+            const p1B = (groupBMatchesPlayed && standingsB[0]) ? standingsB[0].name : '1° Girone B';
+            const p2B = (groupBMatchesPlayed && standingsB[1]) ? standingsB[1].name : '2° Girone B';
+
             let changed = false;
+            const sf1 = appState.playoffs.semifinals[0];
+            const sf2 = appState.playoffs.semifinals[1];
+
             if (force || !sf1.played) {
-                const p1 = (aPlayed && stA[0]) ? stA[0].name : '1° Girone A';
-                const p2 = (bPlayed && stB[1]) ? stB[1].name : '2° Girone B';
-                if (sf1.player1 !== p1) { sf1.player1 = p1; changed = true; }
-                if (sf1.player2 !== p2) { sf1.player2 = p2; changed = true; }
+                if (sf1.player1 !== p1A) { sf1.player1 = p1A; changed = true; }
+                if (sf1.player2 !== p2B) { sf1.player2 = p2B; changed = true; }
             }
             if (force || !sf2.played) {
-                const p1 = (bPlayed && stB[0]) ? stB[0].name : '1° Girone B';
-                const p2 = (aPlayed && stA[1]) ? stA[1].name : '2° Girone A';
-                if (sf2.player1 !== p1) { sf2.player1 = p1; changed = true; }
-                if (sf2.player2 !== p2) { sf2.player2 = p2; changed = true; }
+                if (sf2.player1 !== p1B) { sf2.player1 = p1B; changed = true; }
+                if (sf2.player2 !== p2A) { sf2.player2 = p2A; changed = true; }
             }
-            if (changed) updatePlayoffProgression();
+
+            const finalMatch = appState.playoffs.final && appState.playoffs.final[0];
+            if (finalMatch && !finalMatch.played) {
+                const nextP1 = sf1.played && sf1.winner ? sf1.winner : 'Vincente Semifinale 1';
+                const nextP2 = sf2.played && sf2.winner ? sf2.winner : 'Vincente Semifinale 2';
+                if (finalMatch.player1 !== nextP1) { finalMatch.player1 = nextP1; changed = true; }
+                if (finalMatch.player2 !== nextP2) { finalMatch.player2 = nextP2; changed = true; }
+            }
+
             return changed;
         }
 
+        // Popola manualmente le semifinali a partire dalle classifiche attuali dei gironi
         function generateSemifinalsFromStandings() {
-            if (appState.currentUserRole !== 'amministratore') return showToast('Funzione riservata all\'Amministratore.', 'info');
-            const groups = [...new Set(appState.players.map(p => p.group))].sort();
-            if (groups.length < 2) return showToast('Servono almeno 2 gironi.', 'info');
-            autoSyncSemifinalsFromStandings(true);
-            saveToStorage(); renderApp();
-            showToast('Semifinali generate dai gironi!', 'success');
+            if (appState.currentUserRole !== 'amministratore') {
+                showToast('Funzione riservata all\'Amministratore.', 'info');
+                return;
+            }
+            const changed = autoSyncSemifinalsFromStandings(true);
+            saveToStorage();
+            renderApp();
+            showToast(changed ? 'Semifinali aggiornate dalle classifiche!' : 'Tabellone già allineato alle classifiche.', 'success');
         }
 
+        // Ripristina il Tabellone Fase Finale (Semifinali e Finalissima) mantenendo i nomi generici richiesti
         function resetPlayoffsBracket() {
-            if (appState.currentUserRole !== 'amministratore') return showToast('Funzione riservata all\'Amministratore.', 'info');
-            appState.playoffs = JSON.parse(JSON.stringify(DEFAULT_STATE.playoffs));
-            saveToStorage(); renderApp();
-            showToast('Tabellone ripristinato!', 'info');
+            if (appState.currentUserRole !== 'amministratore') {
+                showToast('Funzione riservata all\'Amministratore.', 'info');
+                return;
+            }
+
+            if (!appState.playoffs || typeof appState.playoffs !== 'object') {
+                appState.playoffs = JSON.parse(JSON.stringify(DEFAULT_STATE.playoffs));
+            }
+
+            if (!Array.isArray(appState.playoffs.semifinals) || appState.playoffs.semifinals.length < 2) {
+                appState.playoffs.semifinals = JSON.parse(JSON.stringify(DEFAULT_STATE.playoffs.semifinals));
+            }
+
+            appState.playoffs.semifinals[0] = Object.assign(
+                { id: 'sf1', label: 'Semifinale 1', date: '2026-11-28', time: '17:30', scoreText: '', p1Sets: 0, p2Sets: 0, played: false, winner: '' },
+                appState.playoffs.semifinals[0] || {},
+                { player1: '1° Girone A', player2: '2° Girone B', winner: '' }
+            );
+
+            appState.playoffs.semifinals[1] = Object.assign(
+                { id: 'sf2', label: 'Semifinale 2', date: '2026-11-28', time: '19:00', scoreText: '', p1Sets: 0, p2Sets: 0, played: false, winner: '' },
+                appState.playoffs.semifinals[1] || {},
+                { player1: '1° Girone B', player2: '2° Girone A', winner: '' }
+            );
+
+            if (!Array.isArray(appState.playoffs.final) || !appState.playoffs.final[0]) {
+                appState.playoffs.final = JSON.parse(JSON.stringify(DEFAULT_STATE.playoffs.final));
+            } else {
+                appState.playoffs.final[0].player1 = 'Vincente Semifinale 1';
+                appState.playoffs.final[0].player2 = 'Vincente Semifinale 2';
+                appState.playoffs.final[0].winner = '';
+            }
+
+            saveToStorage();
+            renderApp();
+            showToast('Nomi generici delle semifinali ripristinati!', 'info');
         }
 
+        // Genera la struttura del nuovo torneo in base ai parametri del pannello Admin
         function generateNewTournamentStructure(event) {
             event.preventDefault();
             if (appState.currentUserRole !== 'amministratore') return;
-            const tournamentName = (document.getElementById('admin-tournament-name')?.value || 'Open Tennis Cup 2026').trim();
-            const numPlayers = parseInt(document.getElementById('admin-num-players')?.value || '8', 10) || 8;
-            const numGroups = parseInt(document.getElementById('admin-num-groups')?.value || '2', 10) || 2;
-            const gamesPerSet = parseInt(document.getElementById('admin-games-per-set')?.value || '4', 10) || 4;
+
+            const nameInput = document.getElementById('admin-tournament-name');
+            const numPlayersInput = document.getElementById('admin-num-players');
+            const numGroupsInput = document.getElementById('admin-num-groups');
+            const gamesPerSetInput = document.getElementById('admin-games-per-set');
+
+            const tournamentName = nameInput ? nameInput.value.trim() : 'Open Tennis Cup 2026';
+            const numPlayers = parseInt(numPlayersInput ? numPlayersInput.value : '8', 10) || 8;
+            const numGroups = parseInt(numGroupsInput ? numGroupsInput.value : '2', 10) || 2;
+            const gamesPerSet = parseInt(gamesPerSetInput ? gamesPerSetInput.value : '4', 10) || 4;
+
             appState.tournamentName = tournamentName;
             appState.gamesPerSet = gamesPerSet;
             appState.rulesText = buildDefaultRulesText(gamesPerSet);
+
             const groupLetters = ['A', 'B', 'C', 'D'].slice(0, numGroups);
-            appState.players = Array.from({ length: numPlayers }, (_, i) => ({ id: i + 1, name: `Giocatore ${i + 1}`, group: groupLetters[i % numGroups] }));
+            appState.players = [];
+            for (let i = 0; i < numPlayers; i++) {
+                const gLetter = groupLetters[i % numGroups];
+                appState.players.push({
+                    id: i + 1,
+                    name: `Giocatore ${i + 1}`,
+                    group: gLetter
+                });
+            }
+
             appState.matches = [];
-            let mc = 1;
-            groupLetters.forEach(g => {
-                const gp = appState.players.filter(p => p.group === g);
-                for (let i = 0; i < gp.length; i++) {
-                    for (let j = i + 1; j < gp.length; j++) {
-                        appState.matches.push({ id: `m_${mc++}`, group: g, player1: gp[i].name, player2: gp[j].name, date: '2026-11-20', time: '18:00', scoreText: '', p1Sets: 0, p2Sets: 0, played: false });
+            const groupsMap = {};
+            appState.players.forEach(p => {
+                if (!groupsMap[p.group]) groupsMap[p.group] = [];
+                groupsMap[p.group].push(p.name);
+            });
+
+            let matchCounter = 1;
+            Object.keys(groupsMap).forEach(gLetter => {
+                const gPlayers = groupsMap[gLetter];
+                for (let i = 0; i < gPlayers.length; i++) {
+                    for (let j = i + 1; j < gPlayers.length; j++) {
+                        appState.matches.push({
+                            id: `m_${matchCounter++}`,
+                            group: gLetter,
+                            player1: gPlayers[i],
+                            player2: gPlayers[j],
+                            date: '2026-11-20',
+                            time: '18:00',
+                            scoreText: '',
+                            p1Sets: 0,
+                            p2Sets: 0,
+                            played: false
+                        });
                     }
                 }
             });
-            appState.playoffs = JSON.parse(JSON.stringify(DEFAULT_STATE.playoffs));
-            saveToStorage(); renderApp();
-            showToast(`Torneo generato (${gamesPerSet} game/set)!`, 'success');
+
+            appState.playoffs = {
+                semifinals: [
+                    { id: 'sf1', label: 'Semifinale 1', player1: '1° Girone A', player2: '2° Girone B', date: '2026-11-28', time: '17:30', scoreText: '', p1Sets: 0, p2Sets: 0, played: false, winner: '' },
+                    { id: 'sf2', label: 'Semifinale 2', player1: '1° Girone B', player2: '2° Girone A', date: '2026-11-28', time: '19:00', scoreText: '', p1Sets: 0, p2Sets: 0, played: false, winner: '' }
+                ],
+                final: [
+                    { id: 'f1', label: 'Finalissima (1° - 2° Posto)', player1: 'Vincente Semifinale 1', player2: 'Vincente Semifinale 2', date: '2026-11-30', time: '18:00', scoreText: '', p1Sets: 0, p2Sets: 0, played: false, winner: '' }
+                ]
+            };
+
+            saveToStorage();
+            renderApp();
+            const tbScore = Math.max(1, gamesPerSet - 1);
+            showToast(`Torneo generato (${gamesPerSet} game/set, TB sul ${tbScore}-${tbScore})!`, 'success');
         }
 
         function updatePlayerName(playerId, newNameRaw) {
             if (appState.currentUserRole !== 'amministratore') return;
             const newName = newNameRaw.trim();
-            if (!newName) { showToast('Il nome non può essere vuoto.', 'info'); renderApp(); return; }
+            if (!newName) {
+                showToast('Il nome del giocatore non può essere vuoto.', 'info');
+                renderApp();
+                return;
+            }
+
             const player = appState.players.find(p => p.id === playerId);
             if (!player || player.name === newName) return;
+
             const oldName = player.name;
+            if (appState.players.some(p => p.id !== playerId && p.name.toLowerCase() === newName.toLowerCase())) {
+                showToast('Esiste già un giocatore con questo nome.', 'info');
+                renderApp();
+                return;
+            }
+
             player.name = newName;
-            appState.matches.forEach(m => { if (m.player1 === oldName) m.player1 = newName; if (m.player2 === oldName) m.player2 = newName; });
-            ['semifinals', 'final'].forEach(stage => appState.playoffs[stage]?.forEach(match => {
-                if (match.player1 === oldName) match.player1 = newName;
-                if (match.player2 === oldName) match.player2 = newName;
-                if (match.winner === oldName) match.winner = newName;
-            }));
-            if (appState.viewerSelectedPlayer === oldName) appState.viewerSelectedPlayer = newName;
-            saveToStorage(); renderApp();
+
+            appState.matches.forEach(m => {
+                if (m.player1 === oldName) m.player1 = newName;
+                if (m.player2 === oldName) m.player2 = newName;
+            });
+
+            ['semifinals', 'final'].forEach(stage => {
+                if (appState.playoffs[stage]) {
+                    appState.playoffs[stage].forEach(match => {
+                        if (match.player1 === oldName) match.player1 = newName;
+                        if (match.player2 === oldName) match.player2 = newName;
+                        if (match.winner === oldName) match.winner = newName;
+                    });
+                }
+            });
+
+            if (appState.viewerSelectedPlayer === oldName) {
+                appState.viewerSelectedPlayer = newName;
+            }
+
+            saveToStorage();
+            renderApp();
             showToast(`Nome aggiornato: "${newName}"`, 'success');
         }
 
         function addNewPlayerAdmin(event) {
             event.preventDefault();
             if (appState.currentUserRole !== 'amministratore') return;
-            const name = (document.getElementById('admin-new-player-name')?.value || '').trim();
-            const group = document.getElementById('admin-new-player-group')?.value || 'A';
+
+            const nameInput = document.getElementById('admin-new-player-name');
+            const groupSelect = document.getElementById('admin-new-player-group');
+            const name = nameInput ? nameInput.value.trim() : '';
+            const group = groupSelect ? groupSelect.value : 'A';
+
             if (!name) return;
-            const existing = appState.players.filter(p => p.group === group);
+            if (appState.players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+                showToast('Questo giocatore è già presente nel torneo.', 'info');
+                return;
+            }
+
+            const existingGroupPlayers = appState.players.filter(p => p.group === group);
             const nextId = appState.players.reduce((max, p) => Math.max(max, p.id), 0) + 1;
+
             appState.players.push({ id: nextId, name, group });
-            existing.forEach((opp, idx) => appState.matches.push({ id: `m_${Date.now()}_${idx}`, group, player1: opp.name, player2: name, date: '2026-11-24', time: '18:00', scoreText: '', p1Sets: 0, p2Sets: 0, played: false }));
-            saveToStorage(); renderApp();
+
+            existingGroupPlayers.forEach((opponent, idx) => {
+                appState.matches.push({
+                    id: `m_${Date.now()}_${idx}`,
+                    group,
+                    player1: opponent.name,
+                    player2: name,
+                    date: '2026-11-24',
+                    time: '18:00',
+                    scoreText: '',
+                    p1Sets: 0,
+                    p2Sets: 0,
+                    played: false
+                });
+            });
+
+            saveToStorage();
+            renderApp();
             showToast(`Giocatore "${name}" aggiunto al Girone ${group}!`, 'success');
         }
 
@@ -1285,19 +1829,31 @@
             if (appState.currentUserRole !== 'amministratore') return;
             const player = appState.players.find(p => p.id === playerId);
             if (!player) return;
+
+            const removedName = player.name;
             appState.players = appState.players.filter(p => p.id !== playerId);
-            appState.matches = appState.matches.filter(m => m.player1 !== player.name && m.player2 !== player.name);
-            if (appState.viewerSelectedPlayer === player.name) appState.viewerSelectedPlayer = '';
-            saveToStorage(); renderApp();
-            showToast(`Giocatore "${player.name}" rimosso.`, 'info');
+            appState.matches = appState.matches.filter(m => m.player1 !== removedName && m.player2 !== removedName);
+
+            if (appState.viewerSelectedPlayer === removedName) {
+                appState.viewerSelectedPlayer = '';
+            }
+
+            saveToStorage();
+            renderApp();
+            showToast(`Giocatore "${removedName}" rimosso.`, 'info');
         }
 
         function updateRolePasswords(event) {
             event.preventDefault();
             if (appState.currentUserRole !== 'amministratore') return;
-            appState.passwords.editore = document.getElementById('new-edit-pwd').value.trim();
-            appState.passwords.amministratore = document.getElementById('new-admin-pwd').value.trim();
-            saveToStorage(); showToast('Password aggiornate!', 'success');
+            const newEdit = document.getElementById('new-edit-pwd').value.trim();
+            const newAdmin = document.getElementById('new-admin-pwd').value.trim();
+            if (!newEdit || !newAdmin) return;
+
+            appState.passwords.editore = newEdit;
+            appState.passwords.amministratore = newAdmin;
+            saveToStorage();
+            showToast('Password dei ruoli aggiornate con successo!', 'success');
         }
 
         function saveRules(event) {
@@ -1306,7 +1862,8 @@
             appState.rulesText = document.getElementById('admin-rules-textarea').value;
             appState.authorText = document.getElementById('admin-author-input').value;
             appState.copyrightText = document.getElementById('admin-copyright-input').value;
-            saveToStorage(); showToast('Regolamento e crediti salvati!', 'success');
+            saveToStorage();
+            showToast('Regolamento e crediti aggiornati con successo!', 'success');
         }
 
         function resetToDemoData() {
@@ -1314,16 +1871,27 @@
             localStorage.removeItem('tennis_cup_pro_state_v2');
             appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
             appState.currentUserRole = 'amministratore';
-            applyAppTheme(); applyAppLogoToAllParts(); saveToStorage(); renderApp();
-            showToast('Dati ripristinati alla demo.', 'info');
+            applyAppTheme();
+            applyAppLogoToAllParts();
+            saveToStorage();
+            renderApp();
+            showToast('Dati ripristinati al torneo dimostrativo.', 'info');
         }
 
-        function setViewerPlayerFilter(playerName) { appState.viewerSelectedPlayer = playerName; saveToStorage(); renderApp(); }
+        function setViewerPlayerFilter(playerName) {
+            appState.viewerSelectedPlayer = playerName;
+            saveToStorage();
+            renderApp();
+        }
 
+        // Main App Render Controller
         function renderApp() {
-            applyAppTheme(); applyAppLogoToAllParts();
+            applyAppTheme();
+            applyAppLogoToAllParts();
+
             const titleEl = document.getElementById('app-title');
             if (titleEl) titleEl.textContent = appState.tournamentName || 'Open Tennis Cup 2026';
+
             const roleBadge = document.getElementById('user-role-badge');
             const roleDot = document.getElementById('role-dot');
             const saveBtn = document.getElementById('header-save-btn');
@@ -1332,319 +1900,807 @@
             const loginBtn = document.getElementById('header-login-btn');
             const secretZone = document.getElementById('secret-login-zone');
             const adminNavTab = document.getElementById('nav-admin-tab');
-            if (syncBadge) syncBadge.classList.toggle('hidden', !appState.cloudSyncUrl);
+
+            if (syncBadge) {
+                if (appState.cloudSyncUrl) {
+                    syncBadge.classList.remove('hidden');
+                } else {
+                    syncBadge.classList.add('hidden');
+                }
+            }
 
             const role = appState.currentUserRole;
             if (role === 'amministratore') {
                 if (roleBadge) roleBadge.textContent = 'Amministratore';
                 if (roleDot) roleDot.className = 'w-2 h-2 rounded-full bg-amber-300 shrink-0';
-                saveBtn?.classList.remove('hidden'); logoutBtn?.classList.remove('hidden');
-                loginBtn?.classList.add('hidden'); secretZone?.classList.add('hidden'); adminNavTab?.classList.remove('hidden');
+                if (saveBtn) saveBtn.classList.remove('hidden');
+                if (logoutBtn) logoutBtn.classList.remove('hidden');
+                if (loginBtn) loginBtn.classList.add('hidden');
+                if (secretZone) secretZone.classList.add('hidden');
+                if (adminNavTab) adminNavTab.classList.remove('hidden');
             } else if (role === 'editore') {
                 if (roleBadge) roleBadge.textContent = 'Editore';
                 if (roleDot) roleDot.className = 'w-2 h-2 rounded-full bg-emerald-300 shrink-0';
-                saveBtn?.classList.remove('hidden'); logoutBtn?.classList.remove('hidden');
-                loginBtn?.classList.add('hidden'); secretZone?.classList.add('hidden'); adminNavTab?.classList.add('hidden');
+                if (saveBtn) saveBtn.classList.remove('hidden');
+                if (logoutBtn) logoutBtn.classList.remove('hidden');
+                if (loginBtn) loginBtn.classList.add('hidden');
+                if (secretZone) secretZone.classList.add('hidden');
+                if (adminNavTab) adminNavTab.classList.add('hidden');
                 if (appState.activeTab === 'admin') appState.activeTab = 'gironi';
             } else {
                 if (roleBadge) roleBadge.textContent = 'Visualizzatore';
                 if (roleDot) roleDot.className = 'w-2 h-2 rounded-full bg-blue-300 shrink-0';
-                saveBtn?.classList.add('hidden'); logoutBtn?.classList.add('hidden');
-                secretZone?.classList.remove('hidden');
-                loginBtn?.classList.toggle('hidden', !isLoginButtonRevealed);
-                adminNavTab?.classList.add('hidden');
+                if (saveBtn) saveBtn.classList.add('hidden');
+                if (logoutBtn) logoutBtn.classList.add('hidden');
+                if (secretZone) secretZone.classList.remove('hidden');
+                if (loginBtn) {
+                    if (isLoginButtonRevealed) {
+                        loginBtn.classList.remove('hidden');
+                    } else {
+                        loginBtn.classList.add('hidden');
+                    }
+                }
+                if (adminNavTab) adminNavTab.classList.add('hidden');
                 if (appState.activeTab === 'admin') appState.activeTab = 'gironi';
             }
 
-            document.querySelectorAll('#bottom-nav button').forEach(btn => { btn.classList.remove('text-tennis-600'); btn.classList.add('text-slate-500'); });
+            document.querySelectorAll('#bottom-nav button').forEach(btn => {
+                btn.classList.remove('text-tennis-600');
+                btn.classList.add('text-slate-500');
+            });
             const currentNav = document.getElementById(`nav-${appState.activeTab}`);
-            if (currentNav) { currentNav.classList.remove('text-slate-500'); currentNav.classList.add('text-tennis-600'); }
+            if (currentNav) {
+                currentNav.classList.remove('text-slate-500');
+                currentNav.classList.add('text-tennis-600');
+            }
 
             const main = document.getElementById('main-content');
             if (!main) return;
-            if (appState.activeTab === 'gironi') main.innerHTML = renderGironiView();
-            else if (appState.activeTab === 'calendario') main.innerHTML = renderCalendarioView();
-            else if (appState.activeTab === 'fasefinale') main.innerHTML = renderFaseFinaleView();
-            else if (appState.activeTab === 'regolamento') main.innerHTML = renderRegolamentoView();
-            else if (appState.activeTab === 'admin' && role === 'amministratore') main.innerHTML = renderAdminView();
+
+            if (appState.activeTab === 'gironi') {
+                main.innerHTML = renderGironiView();
+            } else if (appState.activeTab === 'calendario') {
+                main.innerHTML = renderCalendarioView();
+            } else if (appState.activeTab === 'fasefinale') {
+                main.innerHTML = renderFaseFinaleView();
+            } else if (appState.activeTab === 'regolamento') {
+                main.innerHTML = renderRegolamentoView();
+            } else if (appState.activeTab === 'admin' && role === 'amministratore') {
+                main.innerHTML = renderAdminView();
+            }
         }
 
+        // View 1: Gironi & Classifiche
         function renderGironiView() {
             const groups = [...new Set(appState.players.map(p => p.group))].sort();
             const canEdit = appState.currentUserRole !== 'visualizzatore';
+
             return `
                 <div class="space-y-5">
                     <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between gap-2">
-                        <div class="flex items-center space-x-2 text-xs font-bold text-slate-700 shrink-0"><i class="fa-solid fa-user-check text-tennis-600"></i><span>Evidenzia Giocatore:</span></div>
-                        <select onchange="setViewerPlayerFilter(this.value)" class="flex-1 min-w-0 text-xs font-semibold p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-800">
+                        <div class="flex items-center space-x-2 text-xs font-bold text-slate-700 shrink-0">
+                            <i class="fa-solid fa-user-check text-tennis-600"></i>
+                            <span>Evidenzia Giocatore:</span>
+                        </div>
+                        <select onchange="setViewerPlayerFilter(this.value)" class="flex-1 min-w-0 text-xs font-semibold p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-tennis-500">
                             <option value="">Tutti i giocatori</option>
                             ${appState.players.map(p => `<option value="${p.name.replace(/"/g, '&quot;')}" ${appState.viewerSelectedPlayer === p.name ? 'selected' : ''}>${p.name} (Gir. ${p.group})</option>`).join('')}
                         </select>
                     </div>
+
                     ${groups.map(g => {
                         const standings = calculateGroupStandings(g);
                         return `
                             <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                                 <div class="bg-gradient-to-r from-tennis-700 to-tennis-600 text-white px-4 py-2.5 flex justify-between items-center">
-                                    <h2 class="font-extrabold text-xs uppercase tracking-wider flex items-center space-x-2"><i class="fa-solid fa-layer-group"></i><span>Girone ${g}</span></h2>
+                                    <h2 class="font-extrabold text-xs uppercase tracking-wider flex items-center space-x-2">
+                                        <i class="fa-solid fa-layer-group"></i>
+                                        <span>Girone ${g}</span>
+                                    </h2>
                                     <span class="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full">${standings.length} Giocatori</span>
                                 </div>
                                 <div class="overflow-x-auto">
                                     <table class="w-full text-left border-collapse">
-                                        <thead><tr class="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase border-b border-slate-200"><th class="py-2 pl-3 pr-1 w-7">#</th><th class="py-2 px-2">Giocatore</th><th class="py-2 px-1.5 text-center">PG</th><th class="py-2 px-1.5 text-center">V</th><th class="py-2 px-1.5 text-center">Set</th><th class="py-2 pl-1.5 pr-3 text-center text-tennis-700 font-extrabold">PT</th></tr></thead>
+                                        <thead>
+                                            <tr class="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase border-b border-slate-200">
+                                                <th class="py-2 pl-3 pr-1 w-7">#</th>
+                                                <th class="py-2 px-2">Giocatore</th>
+                                                <th class="py-2 px-1.5 text-center" title="Partite Giocate">PG</th>
+                                                <th class="py-2 px-1.5 text-center" title="Vinte">V</th>
+                                                <th class="py-2 px-1.5 text-center" title="Differenza Set">Set</th>
+                                                <th class="py-2 pl-1.5 pr-3 text-center text-tennis-700 font-extrabold">PT</th>
+                                            </tr>
+                                        </thead>
                                         <tbody class="divide-y divide-slate-100 text-xs">
-                                            ${standings.map((row, idx) => `
-                                                <tr class="${appState.viewerSelectedPlayer === row.name ? 'bg-tennis-50 font-bold' : 'hover:bg-slate-50/80'} transition">
-                                                    <td class="py-2.5 pl-3 pr-1"><span class="w-5 h-5 rounded-md text-[10px] font-extrabold flex items-center justify-center ${idx < 2 ? 'bg-tennis-100 text-tennis-800' : 'bg-slate-100 text-slate-600'}">${idx + 1}</span></td>
-                                                    <td class="py-2.5 px-2 font-bold text-slate-800 truncate max-w-[140px]">${row.name}</td>
-                                                    <td class="py-2.5 px-1.5 text-center text-slate-600 font-medium">${row.played}</td>
-                                                    <td class="py-2.5 px-1.5 text-center text-slate-600 font-medium">${row.won}</td>
-                                                    <td class="py-2.5 px-1.5 text-center text-slate-500 text-[11px]">${row.setsWon}-${row.setsLost}</td>
-                                                    <td class="py-2.5 pl-1.5 pr-3 text-center"><span class="bg-tennis-600 text-white font-extrabold text-[11px] px-2 py-0.5 rounded-lg">${row.points}</span></td>
-                                                </tr>`).join('')}
+                                            ${standings.map((row, idx) => {
+                                                const isHighlighted = appState.viewerSelectedPlayer === row.name;
+                                                const isQualified = idx < 2;
+                                                return `
+                                                    <tr class="${isHighlighted ? 'bg-tennis-50 font-bold' : 'hover:bg-slate-50/80'} transition">
+                                                        <td class="py-2.5 pl-3 pr-1">
+                                                            <span class="w-5 h-5 rounded-md text-[10px] font-extrabold flex items-center justify-center ${isQualified ? 'bg-tennis-100 text-tennis-800' : 'bg-slate-100 text-slate-600'}">
+                                                                ${idx + 1}
+                                                            </span>
+                                                        </td>
+                                                        <td class="py-2.5 px-2 font-bold text-slate-800 truncate max-w-[140px]">
+                                                            ${row.name}
+                                                        </td>
+                                                        <td class="py-2.5 px-1.5 text-center text-slate-600 font-medium">${row.played}</td>
+                                                        <td class="py-2.5 px-1.5 text-center text-slate-600 font-medium">${row.won}</td>
+                                                        <td class="py-2.5 px-1.5 text-center text-slate-500 text-[11px]">${row.setsWon}-${row.setsLost}</td>
+                                                        <td class="py-2.5 pl-1.5 pr-3 text-center">
+                                                            <span class="bg-tennis-600 text-white font-extrabold text-[11px] px-2 py-0.5 rounded-lg shadow-2xs">
+                                                                ${row.points}
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                `;
+                                            }).join('')}
                                         </tbody>
                                     </table>
                                 </div>
-                            </div>`;
+                            </div>
+                        `;
                     }).join('')}
-                    ${canEdit ? `<div class="bg-tennis-50 border border-tennis-200 p-3.5 rounded-2xl text-xs text-tennis-800 flex items-center space-x-2.5"><i class="fa-solid fa-circle-info text-tennis-600"></i><span>Vai nella scheda <strong>Partite</strong> per inserire o aggiornare i risultati.</span></div>` : ''}
-                </div>`;
+
+                    ${canEdit ? `
+                        <div class="bg-tennis-50 border border-tennis-200 p-3.5 rounded-2xl text-xs text-tennis-800 flex items-center space-x-2.5">
+                            <i class="fa-solid fa-circle-info text-tennis-600"></i>
+                            <span>Vai nella scheda <strong>Partite</strong> per inserire o aggiornare i risultati degli incontri.</span>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
         }
 
+        // View 2: Calendario & Risultati Partite (con data evidenziata per gli incontri in programma)
         function renderCalendarioView() {
             const groups = [...new Set(appState.players.map(p => p.group))].sort();
             const canEdit = appState.currentUserRole !== 'visualizzatore';
             const selectedPlayer = appState.viewerSelectedPlayer;
+
             return `
                 <div class="space-y-5">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-sm font-extrabold text-slate-800 flex items-center space-x-2"><i class="fa-solid fa-calendar-days text-tennis-600"></i><span>Calendario Incontri</span></h2>
-                        ${selectedPlayer ? `<button onclick="setViewerPlayerFilter('')" class="text-[11px] font-bold bg-tennis-100 text-tennis-800 px-2.5 py-1 rounded-xl">Filtro: ${selectedPlayer} <i class="fa-solid fa-xmark"></i></button>` : ''}
+                        <h2 class="text-sm font-extrabold text-slate-800 flex items-center space-x-2">
+                            <i class="fa-solid fa-calendar-days text-tennis-600"></i>
+                            <span>Calendario Incontri</span>
+                        </h2>
+                        ${selectedPlayer ? `
+                            <button onclick="setViewerPlayerFilter('')" class="text-[11px] font-bold bg-tennis-100 text-tennis-800 px-2.5 py-1 rounded-xl flex items-center space-x-1">
+                                <span>Filtro: ${selectedPlayer}</span>
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        ` : ''}
                     </div>
+
                     ${groups.map(g => {
                         let groupMatches = appState.matches.filter(m => m.group === g);
-                        if (selectedPlayer) groupMatches = groupMatches.filter(m => m.player1 === selectedPlayer || m.player2 === selectedPlayer);
+                        if (selectedPlayer) {
+                            groupMatches = groupMatches.filter(m => m.player1 === selectedPlayer || m.player2 === selectedPlayer);
+                        }
                         if (groupMatches.length === 0) return '';
+
                         groupMatches.sort((a, b) => {
-                            const prio = (m) => (!m.played && ((m.date && m.date.trim()) || (m.time && m.time.trim()))) ? 1 : (!m.played ? 2 : 3);
-                            const pa = prio(a), pb = prio(b);
-                            if (pa !== pb) return pa - pb;
-                            return pa === 1 ? `${a.date || '9999-12-31'} ${a.time || '23:59'}`.localeCompare(`${b.date || '9999-12-31'} ${b.time || '23:59'}`) : 0;
+                            const getPriority = (match) => {
+                                if (!match.played && ((match.date && match.date.trim()) || (match.time && match.time.trim()))) {
+                                    return 1;
+                                }
+                                if (!match.played) {
+                                    return 2;
+                                }
+                                return 3;
+                            };
+
+                            const prioA = getPriority(a);
+                            const prioB = getPriority(b);
+
+                            if (prioA !== prioB) return prioA - prioB;
+
+                            if (prioA === 1) {
+                                const dtA = `${a.date || '9999-12-31'} ${a.time || '23:59'}`;
+                                const dtB = `${b.date || '9999-12-31'} ${b.time || '23:59'}`;
+                                return dtA.localeCompare(dtB);
+                            }
+
+                            return 0;
                         });
+
                         return `
                             <div class="space-y-2.5">
-                                <div class="flex items-center space-x-2"><span class="bg-tennis-700 text-white text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-lg">Girone ${g}</span><div class="h-px bg-slate-200 flex-1"></div></div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="bg-tennis-700 text-white text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-lg">Girone ${g}</span>
+                                    <div class="h-px bg-slate-200 flex-1"></div>
+                                </div>
+
                                 ${groupMatches.map(m => {
-                                    const p1Win = m.played && m.p1Sets > m.p2Sets, p2Win = m.played && m.p2Sets > m.p1Sets;
+                                    const p1Win = m.played && m.p1Sets > m.p2Sets;
+                                    const p2Win = m.played && m.p2Sets > m.p1Sets;
                                     const isScheduled = !m.played && Boolean((m.date && m.date.trim()) || (m.time && m.time.trim()));
                                     const formattedDate = formatItalianMatchDate(m.date);
-                                    const cardBorderClass = m.played ? 'bg-white border-slate-200' : isScheduled ? 'bg-gradient-to-br from-sky-50/90 via-white to-tennis-50/60 border-tennis-400 ring-1 ring-tennis-500/20' : 'bg-white border-dashed border-amber-300';
-                                    const statusBadgeClass = m.played ? 'bg-tennis-100 text-tennis-800' : isScheduled ? 'bg-tennis-600 text-white' : 'bg-amber-50 text-amber-700 border border-amber-200';
+
+                                    const cardBorderClass = m.played
+                                        ? 'bg-white border-slate-200'
+                                        : isScheduled
+                                            ? 'bg-gradient-to-br from-sky-50/90 via-white to-tennis-50/60 border-tennis-400 ring-1 ring-tennis-500/20'
+                                            : 'bg-white border-dashed border-amber-300';
+
+                                    const statusBadgeClass = m.played
+                                        ? 'bg-tennis-100 text-tennis-800'
+                                        : isScheduled
+                                            ? 'bg-tennis-600 text-white shadow-2xs'
+                                            : 'bg-amber-50 text-amber-700 border border-amber-200';
+
+                                    const statusLabel = m.played
+                                        ? 'Conclusa'
+                                        : isScheduled
+                                            ? 'In programma'
+                                            : 'Da definire';
+
+                                    const dateHeaderHtml = isScheduled
+                                        ? `
+                                            <div class="inline-flex items-center space-x-1.5 bg-tennis-100/90 border border-tennis-300 text-tennis-900 px-2.5 py-1 rounded-xl shadow-2xs">
+                                                <i class="fa-solid fa-calendar-day text-tennis-700 text-[11px]"></i>
+                                                <span class="text-[11px] font-extrabold tracking-tight">${formattedDate || 'Data da definire'}${m.time ? ` • <span class="text-tennis-700">${m.time}</span>` : ''}</span>
+                                            </div>
+                                        `
+                                        : `
+                                            <span class="flex items-center space-x-1 text-[10px] text-slate-500 font-semibold">
+                                                <i class="fa-regular fa-clock text-tennis-600"></i>
+                                                <span>${formattedDate || 'Data da definire'} ${m.time ? '• ' + m.time : ''}</span>
+                                            </span>
+                                        `;
+
                                     return `
                                         <div onclick="${canEdit ? `openMatchModal('${m.id}', 'group')` : ''}" class="p-3.5 rounded-2xl border ${cardBorderClass} shadow-xs ${canEdit ? 'cursor-pointer hover:border-tennis-600 active:scale-[0.99]' : ''} transition">
                                             <div class="flex justify-between items-center gap-2 mb-2.5">
-                                                ${isScheduled ? `<div class="inline-flex items-center space-x-1.5 bg-tennis-100/90 border border-tennis-300 text-tennis-900 px-2.5 py-1 rounded-xl"><i class="fa-solid fa-calendar-day text-tennis-700 text-[11px]"></i><span class="text-[11px] font-extrabold">${formattedDate || 'Data da definire'}${m.time ? ` • <span class="text-tennis-700">${m.time}</span>` : ''}</span></div>` : `<span class="flex items-center space-x-1 text-[10px] text-slate-500 font-semibold"><i class="fa-regular fa-clock text-tennis-600"></i><span>${formattedDate || 'Data da definire'} ${m.time ? '• ' + m.time : ''}</span></span>`}
-                                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${statusBadgeClass}">${m.played ? 'Conclusa' : isScheduled ? 'In programma' : 'Da definire'}</span>
+                                                ${dateHeaderHtml}
+                                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${statusBadgeClass}">
+                                                    ${statusLabel}
+                                                </span>
                                             </div>
                                             <div class="flex items-center justify-between gap-2">
-                                                <div class="flex-1 text-right min-w-0 text-xs ${p1Win ? 'font-extrabold text-tennis-700' : 'font-semibold text-slate-800'}">${p1Win ? '<i class="fa-solid fa-crown text-amber-400 mr-1 text-[10px]"></i>' : ''}<span class="break-words">${m.player1}</span></div>
-                                                <div class="px-2.5 py-1.5 rounded-xl shrink-0 flex flex-col items-center justify-center ${m.played ? 'bg-slate-900 text-white' : isScheduled ? 'bg-tennis-600 text-white' : 'bg-slate-100 text-slate-500'}">${renderStackedSetScores(m)}</div>
-                                                <div class="flex-1 text-left min-w-0 text-xs ${p2Win ? 'font-extrabold text-tennis-700' : 'font-semibold text-slate-800'}"><span class="break-words">${m.player2}</span>${p2Win ? '<i class="fa-solid fa-crown text-amber-400 ml-1 text-[10px]"></i>' : ''}</div>
+                                                <div class="flex-1 text-right min-w-0 text-xs leading-snug ${p1Win ? 'font-extrabold text-tennis-700' : 'font-semibold text-slate-800'}">
+                                                    ${p1Win ? '<i class="fa-solid fa-crown text-amber-400 mr-1 text-[10px]"></i>' : ''}<span class="break-words">${m.player1}</span>
+                                                </div>
+                                                <div class="px-2.5 py-1.5 rounded-xl shrink-0 flex flex-col items-center justify-center shadow-2xs ${m.played ? 'bg-slate-900 text-white' : isScheduled ? 'bg-tennis-600 text-white' : 'bg-slate-100 text-slate-500'}">
+                                                    ${renderStackedSetScores(m)}
+                                                </div>
+                                                <div class="flex-1 text-left min-w-0 text-xs leading-snug ${p2Win ? 'font-extrabold text-tennis-700' : 'font-semibold text-slate-800'}">
+                                                    <span class="break-words">${m.player2}</span>${p2Win ? '<i class="fa-solid fa-crown text-amber-400 ml-1 text-[10px]"></i>' : ''}
+                                                </div>
                                             </div>
-                                        </div>`;
+                                        </div>
+                                    `;
                                 }).join('')}
-                            </div>`;
+                            </div>
+                        `;
                     }).join('')}
-                </div>`;
+                </div>
+            `;
         }
 
+        // View 3: Tabellone Fase Finale (Solo Semifinali e Finalissima 1°-2° Posto)
         function renderFaseFinaleView() {
             autoSyncSemifinalsFromStandings(false);
             const canEdit = appState.currentUserRole !== 'visualizzatore';
             const isAdmin = appState.currentUserRole === 'amministratore';
-            const allDone = areAllGroupMatchesCompleted();
+
             const renderKnockoutCard = (match, stageType) => {
-                const p1Win = match.played && match.p1Sets > match.p2Sets, p2Win = match.played && match.p2Sets > match.p1Sets;
+                const p1Win = match.played && match.p1Sets > match.p2Sets;
+                const p2Win = match.played && match.p2Sets > match.p1Sets;
+                const isScheduled = !match.played && Boolean((match.date && match.date.trim()) || (match.time && match.time.trim()));
                 const formattedDate = formatItalianMatchDate(match.date);
+
                 return `
-                    <div onclick="${canEdit ? `openMatchModal('${match.id}', '${stageType}')` : ''}" class="bg-white p-3.5 rounded-2xl border ${match.played ? 'border-tennis-300' : 'border-slate-200'} shadow-xs ${canEdit ? 'cursor-pointer hover:border-tennis-500' : ''} transition">
+                    <div onclick="${canEdit ? `openMatchModal('${match.id}', '${stageType}')` : ''}" class="bg-white p-3.5 rounded-2xl border ${match.played ? 'border-tennis-300' : isScheduled ? 'border-tennis-400 bg-sky-50/30' : 'border-slate-200'} shadow-xs ${canEdit ? 'cursor-pointer hover:border-tennis-500' : ''} transition">
                         <div class="flex justify-between items-center text-[10px] font-bold text-slate-400 mb-2 gap-2">
                             <span class="text-tennis-700 uppercase">${match.label}</span>
-                            ${formattedDate || match.time ? `<span>${formattedDate || ''} ${match.time ? '• ' + match.time : ''}</span>` : ''}
+                            ${formattedDate || match.time ? `
+                                <span class="inline-flex items-center space-x-1 ${isScheduled ? 'bg-tennis-100 text-tennis-900 border border-tennis-300 px-2 py-0.5 rounded-lg font-extrabold' : 'text-slate-500'}">
+                                    <i class="fa-solid fa-calendar-day text-tennis-600 text-[9px]"></i>
+                                    <span>${formattedDate || ''} ${match.time ? '• ' + match.time : ''}</span>
+                                </span>
+                            ` : ''}
                         </div>
                         <div class="space-y-1.5">
-                            <div class="flex justify-between items-center px-2.5 py-1.5 rounded-xl ${p1Win ? 'bg-tennis-50 border border-tennis-200 font-extrabold text-tennis-900' : 'bg-slate-50 font-semibold text-slate-700'} text-xs"><span class="truncate">${match.player1}</span><span class="font-extrabold ml-2">${match.played ? match.p1Sets : '-'}</span></div>
-                            <div class="flex justify-between items-center px-2.5 py-1.5 rounded-xl ${p2Win ? 'bg-tennis-50 border border-tennis-200 font-extrabold text-tennis-900' : 'bg-slate-50 font-semibold text-slate-700'} text-xs"><span class="truncate">${match.player2}</span><span class="font-extrabold ml-2">${match.played ? match.p2Sets : '-'}</span></div>
+                            <div class="flex justify-between items-center px-2.5 py-1.5 rounded-xl ${p1Win ? 'bg-tennis-50 border border-tennis-200 font-extrabold text-tennis-900' : 'bg-slate-50 font-semibold text-slate-700'} text-xs">
+                                <span class="truncate">${match.player1}</span>
+                                <span class="font-extrabold ml-2">${match.played ? match.p1Sets : '-'}</span>
+                            </div>
+                            <div class="flex justify-between items-center px-2.5 py-1.5 rounded-xl ${p2Win ? 'bg-tennis-50 border border-tennis-200 font-extrabold text-tennis-900' : 'bg-slate-50 font-semibold text-slate-700'} text-xs">
+                                <span class="truncate">${match.player2}</span>
+                                <span class="font-extrabold ml-2">${match.played ? match.p2Sets : '-'}</span>
+                            </div>
                         </div>
                         ${match.scoreText ? `<div class="mt-2 text-center text-[11px] font-bold text-slate-500">Punteggio: <span class="text-slate-800">${match.scoreText}</span></div>` : ''}
-                    </div>`;
+                    </div>
+                `;
             };
+
             const finalMatch = appState.playoffs.final[0];
             const champion = (finalMatch && finalMatch.played && finalMatch.winner) ? finalMatch.winner : '';
+
             return `
                 <div class="space-y-4">
                     <div class="flex items-center justify-between gap-2">
-                        <h2 class="text-sm font-extrabold text-slate-800 flex items-center space-x-2"><i class="fa-solid fa-trophy text-amber-500"></i><span>Tabellone Fase Finale</span></h2>
+                        <h2 class="text-sm font-extrabold text-slate-800 flex items-center space-x-2">
+                            <i class="fa-solid fa-trophy text-amber-500"></i>
+                            <span>Tabellone Fase Finale</span>
+                        </h2>
                         ${isAdmin ? `
                             <div class="flex items-center space-x-1.5 shrink-0">
-                                <button onclick="generateSemifinalsFromStandings()" class="${allDone ? 'bg-tennis-600 hover:bg-tennis-700 text-white shadow' : 'bg-slate-200 text-slate-400 cursor-not-allowed'} text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition flex items-center space-x-1"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Popola</span></button>
-                                <button onclick="resetPlayoffsBracket()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition flex items-center space-x-1"><i class="fa-solid fa-rotate-left"></i><span>Reset</span></button>
-                            </div>` : ''}
+                                <button onclick="generateSemifinalsFromStandings()" class="bg-tennis-600 hover:bg-tennis-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl shadow transition flex items-center space-x-1" title="Popola automaticamente dai gironi">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    <span>Popola</span>
+                                </button>
+                                <button onclick="resetPlayoffsBracket()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition flex items-center space-x-1" title="Ripristina i nomi generici del tabellone">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                    <span>Reset</span>
+                                </button>
+                            </div>
+                        ` : ''}
                     </div>
-                    ${champion ? `<div class="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 text-slate-900 p-4 rounded-2xl shadow-md text-center space-y-1"><div class="text-[10px] font-extrabold uppercase tracking-widest">Campione del Torneo</div><div class="text-lg font-black flex items-center justify-center space-x-2"><i class="fa-solid fa-trophy"></i><span>${champion}</span></div></div>` : ''}
-                    <div class="space-y-2"><div class="text-[11px] font-extrabold uppercase text-amber-600 tracking-wider">Finalissima (1° - 2° Posto)</div>${appState.playoffs.final.map(f => renderKnockoutCard(f, 'final')).join('')}</div>
-                    <div class="space-y-2"><div class="text-[11px] font-extrabold uppercase text-tennis-700 tracking-wider">Semifinali (Primi 2 per Girone)</div><div class="grid grid-cols-1 gap-2.5">${appState.playoffs.semifinals.map(s => renderKnockoutCard(s, 'semifinal')).join('')}</div></div>
-                </div>`;
+
+                    ${champion ? `
+                        <div class="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 text-slate-900 p-4 rounded-2xl shadow-md text-center space-y-1">
+                            <div class="text-[10px] font-extrabold uppercase tracking-widest">Campione del Torneo</div>
+                            <div class="text-lg font-black flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-trophy"></i>
+                                <span>${champion}</span>
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <!-- Finalissima -->
+                    <div class="space-y-2">
+                        <div class="text-[11px] font-extrabold uppercase text-amber-600 tracking-wider flex items-center space-x-1.5">
+                            <i class="fa-solid fa-star"></i>
+                            <span>Finalissima (1° - 2° Posto)</span>
+                        </div>
+                        ${appState.playoffs.final.map(f => renderKnockoutCard(f, 'final')).join('')}
+                    </div>
+
+                    <!-- Semifinali -->
+                    <div class="space-y-2">
+                        <div class="text-[11px] font-extrabold uppercase text-tennis-700 tracking-wider">Semifinali (Primi 2 per Girone)</div>
+                        <div class="grid grid-cols-1 gap-2.5">
+                            ${appState.playoffs.semifinals.map(s => renderKnockoutCard(s, 'semifinal')).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
         }
 
+        // View 4: Regolamento & Copyright
         function renderRegolamentoView() {
             const activeLogo = appState.customLogo || WIMBLEDON_FLORIDIA_LOGO;
             const gps = parseInt(appState.gamesPerSet, 10) || 4;
+            const tbAt = Math.max(1, gps - 1);
             return `
                 <div class="space-y-4">
                     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
                         <div class="flex items-center space-x-3 border-b border-slate-100 pb-3.5">
-                            <img src="${activeLogo}" alt="Logo ASD Wimbledon Floridia" class="w-12 h-12 rounded-full object-contain bg-white border border-slate-200 p-0.5">
-                            <div class="flex-1 min-w-0"><h2 class="text-sm font-extrabold text-slate-800 truncate">${appState.tournamentName}</h2><p class="text-[11px] text-slate-500 font-medium">Set ai ${gps} game • Tie-break sul ${Math.max(1, gps - 1)}-${Math.max(1, gps - 1)}</p></div>
+                            <img src="${activeLogo}" alt="Logo ASD Wimbledon Floridia" class="w-12 h-12 rounded-full object-contain bg-white border border-slate-200 p-0.5 shadow-xs">
+                            <div class="flex-1 min-w-0">
+                                <h2 class="text-sm font-extrabold text-slate-800 truncate">${appState.tournamentName}</h2>
+                                <p class="text-[11px] text-slate-500 font-medium">Set ai ${gps} game • Tie-break sul ${tbAt}-${tbAt}</p>
+                            </div>
                         </div>
-                        <div class="text-xs text-slate-700 leading-relaxed whitespace-pre-line font-medium">${appState.rulesText}</div>
+                        <div class="text-xs text-slate-700 leading-relaxed whitespace-pre-line font-medium">
+                            ${appState.rulesText}
+                        </div>
                     </div>
+
                     <div class="bg-slate-100/80 p-4 rounded-2xl border border-slate-200 text-center space-y-1">
                         <div class="text-xs font-bold text-slate-700">${appState.authorText || 'ASD Wimbledon Floridia'}</div>
                         <div class="text-[11px] text-slate-500 font-medium">${appState.copyrightText || '© 2026 ASD Wimbledon Floridia - Open Tennis Cup.'}</div>
                     </div>
-                </div>`;
+                </div>
+            `;
         }
 
+        // View 5: Admin Settings Panel
         function renderAdminView() {
             const activeLogo = appState.customLogo || WIMBLEDON_FLORIDIA_LOGO;
             const currentScale = appState.iconScale || 0.78;
             const previewSrc = generatedAppIconPng || activeLogo;
             const currentGamesPerSet = parseInt(appState.gamesPerSet, 10) || 4;
+
             return `
                 <div class="space-y-5">
-                    <div class="flex items-center justify-between"><h2 class="text-sm font-extrabold text-slate-800 flex items-center space-x-2"><i class="fa-solid fa-sliders text-tennis-600"></i><span>Pannello Amministratore</span></h2><span class="text-[10px] font-bold bg-tennis-100 text-tennis-800 px-2.5 py-1 rounded-full">Accesso Completo</span></div>
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-extrabold text-slate-800 flex items-center space-x-2">
+                            <i class="fa-solid fa-sliders text-tennis-600"></i>
+                            <span>Pannello Amministratore</span>
+                        </h2>
+                        <span class="text-[10px] font-bold bg-tennis-100 text-tennis-800 px-2.5 py-1 rounded-full">Accesso Completo</span>
+                    </div>
+
+                    <!-- Sincronizzazione Multi-Dispositivo in Tempo Reale (Cloud Sync) -->
                     <div class="bg-white p-5 rounded-2xl border-2 border-tennis-200 shadow-xs space-y-4">
-                        <div class="flex items-center justify-between"><h3 class="font-extrabold text-sm text-slate-800 flex items-center space-x-2"><i class="fa-solid fa-cloud-arrow-up text-tennis-600"></i><span>Sincronizzazione Altri Telefoni</span></h3><span class="text-[10px] font-bold ${appState.cloudSyncUrl ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'} px-2 py-0.5 rounded-lg">${appState.cloudSyncUrl ? 'Attiva (LIVE)' : 'Solo Locale'}</span></div>
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-extrabold text-sm text-slate-800 flex items-center space-x-2">
+                                <i class="fa-solid fa-cloud-arrow-up text-tennis-600"></i>
+                                <span>Sincronizzazione Altri Telefoni</span>
+                            </h3>
+                            <span class="text-[10px] font-bold ${appState.cloudSyncUrl ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'} px-2 py-0.5 rounded-lg">
+                                ${appState.cloudSyncUrl ? 'Attiva (LIVE)' : 'Solo Locale'}
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Per far vedere automaticamente i risultati su <strong>tutti gli smartphone</strong>, incolla l'URL gratuito di un database <strong>Firebase Realtime Database</strong> e invia il link condiviso ai partecipanti.
+                        </p>
                         <form onsubmit="saveCloudSyncConfig(event)" class="space-y-3">
-                            <div class="relative"><input type="password" id="admin-cloud-url" value="${appState.cloudSyncUrl || ''}" placeholder="https://tuo-progetto-default-rtdb.firebaseio.com" class="w-full text-xs p-3 pr-10 rounded-xl border border-slate-200"><button type="button" onclick="toggleAdminPwdVisibility('admin-cloud-url', 'admin-cloud-eye')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><i id="admin-cloud-eye" class="fa-solid fa-eye text-xs"></i></button></div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-700 mb-1">URL Database Condiviso (Firebase Realtime DB)</label>
+                                <div class="relative">
+                                    <input type="password" id="admin-cloud-url" value="${appState.cloudSyncUrl || ''}" placeholder="https://tuo-progetto-default-rtdb.firebaseio.com" class="w-full text-xs p-3 pr-10 rounded-xl border border-slate-200 font-medium focus:outline-none focus:ring-2 focus:ring-tennis-500">
+                                    <button type="button" onclick="toggleAdminPwdVisibility('admin-cloud-url', 'admin-cloud-eye')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                        <i id="admin-cloud-eye" class="fa-solid fa-eye text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
                             <div class="grid grid-cols-2 gap-2">
-                                <button type="submit" class="bg-tennis-600 hover:bg-tennis-700 text-white font-bold text-xs py-2.5 rounded-xl shadow">Collega & Pubblica</button>
-                                <button type="button" onclick="copySharedPlayerLink()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-2.5 rounded-xl shadow">Copia Link Giocatori</button>
+                                <button type="submit" class="bg-tennis-600 hover:bg-tennis-700 text-white font-bold text-xs py-2.5 rounded-xl shadow transition flex items-center justify-center space-x-1.5">
+                                    <i class="fa-solid fa-cloud"></i>
+                                    <span>Collega & Pubblica</span>
+                                </button>
+                                <button type="button" onclick="copySharedPlayerLink()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-2.5 rounded-xl shadow transition flex items-center justify-center space-x-1.5">
+                                    <i class="fa-solid fa-share-nodes"></i>
+                                    <span>Copia Link Giocatori</span>
+                                </button>
                             </div>
                         </form>
                     </div>
+
+                    <!-- Logo & Icona dell'App -->
                     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-                        <div class="flex items-center space-x-3.5 bg-slate-50 p-3 rounded-2xl border border-slate-200">
-                            <img id="home-icon-live-preview" src="${previewSrc}" alt="Anteprima Icona Home" class="w-14 h-14 rounded-2xl object-contain bg-white border-2 border-white shadow-md">
-                            <div class="text-xs font-bold text-slate-800">Logo & Icona • Scala ${Math.round(currentScale * 100)}%</div>
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-extrabold text-sm text-slate-800 flex items-center space-x-2">
+                                <i class="fa-solid fa-image text-tennis-600"></i>
+                                <span>Logo & Icona Smartphone</span>
+                            </h3>
+                            <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-lg">Solo Admin</span>
                         </div>
-                        <div class="grid grid-cols-3 gap-1.5">
-                            <button type="button" onclick="setIconScale(0.68)" class="py-1.5 px-2 rounded-lg text-[10px] font-bold border ${Math.abs(currentScale - 0.68) < 0.03 ? 'bg-tennis-600 text-white border-tennis-600' : 'bg-white text-slate-700 border-slate-200'}">Compatta (68%)</button>
-                            <button type="button" onclick="setIconScale(0.78)" class="py-1.5 px-2 rounded-lg text-[10px] font-bold border ${Math.abs(currentScale - 0.78) < 0.03 ? 'bg-tennis-600 text-white border-tennis-600' : 'bg-white text-slate-700 border-slate-200'}">Ottimale (78%)</button>
-                            <button type="button" onclick="setIconScale(0.88)" class="py-1.5 px-2 rounded-lg text-[10px] font-bold border ${Math.abs(currentScale - 0.88) < 0.03 ? 'bg-tennis-600 text-white border-tennis-600' : 'bg-white text-slate-700 border-slate-200'}">Grande (88%)</button>
+                        <div class="flex items-center space-x-3.5 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                            <div class="flex flex-col items-center shrink-0">
+                                <img id="home-icon-live-preview" src="${previewSrc}" alt="Anteprima Icona Home" class="w-14 h-14 rounded-2xl object-contain bg-white border-2 border-white shadow-md">
+                                <span class="text-[9px] font-bold text-slate-400 mt-1">Anteprima Home</span>
+                            </div>
+                            <div class="space-y-1.5 flex-1 min-w-0">
+                                <div class="text-xs font-bold text-slate-800">ASD Wimbledon Floridia • HD 512×512</div>
+                                <p class="text-[11px] text-slate-500 leading-snug">Impostato con margini di sicurezza per una resa nitida su Home e intestazione. Se hai già l'icona salvata sul telefono, rimuovila e riaggiungila.</p>
+                            </div>
+                        </div>
+
+                        <!-- Controllo Proporzione / Zoom Icona Home -->
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[11px] font-bold text-slate-700">Dimensione Logo nell'Icona Home:</span>
+                                <span class="text-[10px] font-extrabold text-tennis-700 bg-tennis-100 px-2 py-0.5 rounded-md">${Math.round(currentScale * 100)}%</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button type="button" onclick="setIconScale(0.68)" class="py-1.5 px-2 rounded-lg text-[10px] font-bold border ${Math.abs(currentScale - 0.68) < 0.03 ? 'bg-tennis-600 text-white border-tennis-600' : 'bg-white text-slate-700 border-slate-200'} transition">
+                                    Compatta (68%)
+                                </button>
+                                <button type="button" onclick="setIconScale(0.78)" class="py-1.5 px-2 rounded-lg text-[10px] font-bold border ${Math.abs(currentScale - 0.78) < 0.03 ? 'bg-tennis-600 text-white border-tennis-600' : 'bg-white text-slate-700 border-slate-200'} transition">
+                                    Ottimale (78%)
+                                </button>
+                                <button type="button" onclick="setIconScale(0.88)" class="py-1.5 px-2 rounded-lg text-[10px] font-bold border ${Math.abs(currentScale - 0.88) < 0.03 ? 'bg-tennis-600 text-white border-tennis-600' : 'bg-white text-slate-700 border-slate-200'} transition">
+                                    Grande (88%)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="setPresetLogo('wimbledon')" class="p-2 rounded-xl border border-slate-200 hover:border-tennis-500 bg-slate-50 flex flex-col items-center space-y-1 transition">
+                                <img src="${PRESET_LOGOS.wimbledon}" class="w-8 h-8 rounded-full object-contain bg-white">
+                                <span class="text-[10px] font-bold text-slate-700">Wimbledon</span>
+                            </button>
+                            <button type="button" onclick="setPresetLogo('trophy')" class="p-2 rounded-xl border border-slate-200 hover:border-tennis-500 bg-slate-50 flex flex-col items-center space-y-1 transition">
+                                <img src="${PRESET_LOGOS.trophy}" class="w-8 h-8 rounded-full">
+                                <span class="text-[10px] font-bold text-slate-700">Trofeo Cup</span>
+                            </button>
+                            <label class="p-2 rounded-xl border border-dashed border-tennis-400 hover:bg-tennis-50 bg-tennis-50/40 flex flex-col items-center justify-center space-y-1 cursor-pointer transition text-center">
+                                <i class="fa-solid fa-upload text-tennis-600 text-sm"></i>
+                                <span class="text-[10px] font-bold text-tennis-800">Carica File</span>
+                                <input type="file" accept="image/*,.ico" onchange="handleCustomLogoUpload(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Tonalità & Colori Interfaccia -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-extrabold text-sm text-slate-800 flex items-center space-x-2">
+                                <i class="fa-solid fa-palette text-tennis-600"></i>
+                                <span>Tonalità & Colori Interfaccia</span>
+                            </h3>
+                            <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-lg">Solo Admin</span>
                         </div>
                         <div class="grid grid-cols-3 gap-2">
-                            <button type="button" onclick="setPresetLogo('wimbledon')" class="p-2 rounded-xl border border-slate-200 bg-slate-50 flex flex-col items-center space-y-1"><img src="${PRESET_LOGOS.wimbledon}" class="w-8 h-8 rounded-full object-contain bg-white"><span class="text-[10px] font-bold">Wimbledon</span></button>
-                            <button type="button" onclick="setPresetLogo('trophy')" class="p-2 rounded-xl border border-slate-200 bg-slate-50 flex flex-col items-center space-y-1"><img src="${PRESET_LOGOS.trophy}" class="w-8 h-8 rounded-full"><span class="text-[10px] font-bold">Trofeo Cup</span></button>
-                            <label class="p-2 rounded-xl border border-dashed border-tennis-400 bg-tennis-50/40 flex flex-col items-center justify-center cursor-pointer"><i class="fa-solid fa-upload text-tennis-600 text-sm"></i><span class="text-[10px] font-bold text-tennis-800">Carica File</span><input type="file" accept="image/*,.ico" onchange="handleCustomLogoUpload(event)" class="hidden"></label>
+                            ${Object.entries(THEME_PALETTES).map(([key, pal]) => `
+                                <button type="button" onclick="setPresetTheme('${key}')" class="p-2 rounded-xl border ${appState.themeKey === key ? 'border-slate-900 ring-2 ring-slate-900/10 bg-slate-50' : 'border-slate-200 hover:border-slate-300'} flex items-center space-x-2 transition">
+                                    <span class="w-4 h-4 rounded-full shrink-0 shadow-2xs" style="background-color: ${pal[600]}"></span>
+                                    <span class="text-[10px] font-bold text-slate-700 truncate">${pal.name.split(' ')[0]}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <span class="text-xs font-bold text-slate-700">Colore Personalizzato</span>
+                            <input type="color" value="${appState.customThemeHex || '#0284c7'}" onchange="setCustomThemeColor(this.value)" class="w-9 h-7 rounded cursor-pointer border-0 bg-transparent">
                         </div>
                     </div>
+
+                    <!-- Configura Nuovo Torneo -->
                     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-                        <div class="grid grid-cols-3 gap-2">${Object.entries(THEME_PALETTES).map(([key, pal]) => `<button type="button" onclick="setPresetTheme('${key}')" class="p-2 rounded-xl border ${appState.themeKey === key ? 'border-slate-900 bg-slate-50' : 'border-slate-200'} flex items-center space-x-2"><span class="w-4 h-4 rounded-full shrink-0" style="background-color:${pal[600]}"></span><span class="text-[10px] font-bold truncate">${pal.name.split(' ')[0]}</span></button>`).join('')}</div>
-                        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200"><span class="text-xs font-bold text-slate-700">Colore Personalizzato</span><input type="color" value="${appState.customThemeHex || '#0284c7'}" onchange="setCustomThemeColor(this.value)" class="w-9 h-7 rounded cursor-pointer border-0 bg-transparent"></div>
-                    </div>
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-                        <form onsubmit="generateNewTournamentStructure(event)" class="space-y-3">
-                            <input type="text" id="admin-tournament-name" value="${appState.tournamentName}" class="w-full text-xs p-3 rounded-xl border border-slate-200 font-semibold" required>
-                            <div class="grid grid-cols-2 gap-3">
-                                <select id="admin-num-players" class="w-full text-xs p-3 rounded-xl border border-slate-200 font-semibold"><option value="8" ${appState.players.length === 8 ? 'selected' : ''}>8 Giocatori</option><option value="12" ${appState.players.length === 12 ? 'selected' : ''}>12 Giocatori</option><option value="16" ${appState.players.length === 16 ? 'selected' : ''}>16 Giocatori</option></select>
-                                <select id="admin-num-groups" class="w-full text-xs p-3 rounded-xl border border-slate-200 font-semibold"><option value="2">2 Gironi (A, B)</option><option value="4">4 Gironi (A, B, C, D)</option></select>
+                        <h3 class="font-extrabold text-sm text-slate-800 flex items-center space-x-2">
+                            <i class="fa-solid fa-gear text-tennis-600"></i>
+                            <span>Crea / Configura Torneo</span>
+                        </h3>
+                        <form onsubmit="generateNewTournamentStructure(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Nome Torneo</label>
+                                <input type="text" id="admin-tournament-name" value="${appState.tournamentName}" class="w-full text-xs p-3 rounded-xl border border-slate-200 font-semibold focus:outline-none focus:ring-2 focus:ring-tennis-500" required>
                             </div>
-                            <select id="admin-games-per-set" class="w-full text-xs p-3 rounded-xl border border-slate-200 font-semibold"><option value="4" ${currentGamesPerSet === 4 ? 'selected' : ''}>4 Game per Set</option><option value="6" ${currentGamesPerSet === 6 ? 'selected' : ''}>6 Game per Set</option><option value="9" ${currentGamesPerSet === 9 ? 'selected' : ''}>9 Game - Long Set</option></select>
-                            <button type="submit" class="w-full bg-tennis-600 hover:bg-tennis-700 text-white font-bold text-xs py-3 rounded-xl shadow">Genera Gironi e Calendario</button>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Numero Giocatori</label>
+                                    <select id="admin-num-players" class="w-full text-xs p-3 rounded-xl border border-slate-200 font-semibold focus:outline-none focus:ring-2 focus:ring-tennis-500">
+                                        <option value="8" ${appState.players.length === 8 ? 'selected' : ''}>8 Giocatori</option>
+                                        <option value="12" ${appState.players.length === 12 ? 'selected' : ''}>12 Giocatori</option>
+                                        <option value="16" ${appState.players.length === 16 ? 'selected' : ''}>16 Giocatori</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Numero Gironi</label>
+                                    <select id="admin-num-groups" class="w-full text-xs p-3 rounded-xl border border-slate-200 font-semibold focus:outline-none focus:ring-2 focus:ring-tennis-500">
+                                        <option value="2">2 Gironi (A, B)</option>
+                                        <option value="4">4 Gironi (A, B, C, D)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Numero Game per Set (Formula)</label>
+                                <select id="admin-games-per-set" class="w-full text-xs p-3 rounded-xl border border-slate-200 font-semibold focus:outline-none focus:ring-2 focus:ring-tennis-500">
+                                    <option value="4" ${currentGamesPerSet === 4 ? 'selected' : ''}>4 Game per Set (Tie-break sul 3 pari)</option>
+                                    <option value="6" ${currentGamesPerSet === 6 ? 'selected' : ''}>6 Game per Set (Tie-break sul 5 pari)</option>
+                                    <option value="9" ${currentGamesPerSet === 9 ? 'selected' : ''}>9 Game - Long Set (Tie-break sull'8 pari)</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="w-full bg-tennis-600 hover:bg-tennis-700 text-white font-bold text-xs py-3 rounded-xl shadow transition">
+                                Genera Gironi e Calendario
+                            </button>
                         </form>
                     </div>
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+
+                    <!-- Gestione Giocatori Partecipanti -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-extrabold text-sm text-slate-800 flex items-center space-x-2">
+                                <i class="fa-solid fa-users-gear text-tennis-600"></i>
+                                <span>Giocatori Partecipanti</span>
+                            </h3>
+                            <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-lg flex items-center space-x-1">
+                                <i class="fa-solid fa-user-shield"></i>
+                                <span>Solo Admin</span>
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            Modifica direttamente i nomi dei partecipanti oppure aggiungi un nuovo giocatore.
+                        </p>
+
                         <form onsubmit="addNewPlayerAdmin(event)" class="flex gap-2">
-                            <input type="text" id="admin-new-player-name" placeholder="Nome e Cognome..." class="flex-1 min-w-0 text-xs p-2.5 rounded-xl border border-slate-200 font-semibold" required>
-                            <select id="admin-new-player-group" class="text-xs p-2.5 rounded-xl border border-slate-200 font-bold bg-slate-50">${[...new Set([...appState.players.map(p => p.group), 'A', 'B', 'C', 'D'])].sort().map(g => `<option value="${g}">Gir. ${g}</option>`).join('')}</select>
-                            <button type="submit" class="bg-tennis-600 text-white text-xs px-3.5 rounded-xl"><i class="fa-solid fa-user-plus"></i></button>
+                            <input type="text" id="admin-new-player-name" placeholder="Nome e Cognome..." class="flex-1 min-w-0 text-xs p-2.5 rounded-xl border border-slate-200 font-semibold focus:outline-none focus:ring-2 focus:ring-tennis-500" required>
+                            <select id="admin-new-player-group" class="text-xs p-2.5 rounded-xl border border-slate-200 font-bold text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-tennis-500">
+                                ${[...new Set([...appState.players.map(p => p.group), 'A', 'B', 'C', 'D'])].sort().map(g => `<option value="${g}">Gir. ${g}</option>`).join('')}
+                            </select>
+                            <button type="submit" class="bg-tennis-600 hover:bg-tennis-700 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow transition shrink-0" title="Aggiungi giocatore">
+                                <i class="fa-solid fa-user-plus"></i>
+                            </button>
                         </form>
-                        <div class="space-y-2 max-h-64 overflow-y-auto">
-                            ${appState.players.map(p => `<div class="flex items-center space-x-2 bg-slate-50 p-2 rounded-xl border border-slate-200/80"><span class="w-7 h-7 rounded-lg bg-tennis-100 text-tennis-800 font-extrabold text-[11px] flex items-center justify-center shrink-0">${p.group}</span><input type="text" value="${p.name.replace(/"/g, '&quot;')}" onchange="updatePlayerName(${p.id}, this.value)" class="flex-1 min-w-0 text-xs font-bold bg-white px-2.5 py-1.5 rounded-lg border border-slate-200"><button type="button" onclick="removePlayerAdmin(${p.id})" class="text-rose-500 w-7 h-7 rounded-lg flex items-center justify-center"><i class="fa-solid fa-trash-can text-xs"></i></button></div>`).join('')}
+
+                        <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
+                            ${appState.players.map(p => `
+                                <div class="flex items-center space-x-2 bg-slate-50 p-2 rounded-xl border border-slate-200/80">
+                                    <span class="w-7 h-7 rounded-lg bg-tennis-100 text-tennis-800 font-extrabold text-[11px] flex items-center justify-center shrink-0">
+                                        ${p.group}
+                                    </span>
+                                    <input type="text" value="${p.name.replace(/"/g, '&quot;')}" onchange="updatePlayerName(${p.id}, this.value)" class="flex-1 min-w-0 text-xs font-bold text-slate-800 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-tennis-500" placeholder="Nome giocatore">
+                                    <button type="button" onclick="removePlayerAdmin(${p.id})" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 w-7 h-7 rounded-lg flex items-center justify-center transition shrink-0" title="Rimuovi giocatore">
+                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                    </button>
+                                </div>
+                            `).join('')}
                         </div>
                     </div>
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-                        <form onsubmit="updateRolePasswords(event)" class="space-y-3">
-                            <input type="password" id="new-edit-pwd" value="${appState.passwords.editore}" class="w-full text-xs p-3 rounded-xl border border-slate-200 font-semibold" required>
-                            <input type="password" id="new-admin-pwd" value="${appState.passwords.amministratore}" class="w-full text-xs p-3 rounded-xl border border-slate-200 font-semibold" required>
-                            <button type="submit" class="w-full bg-slate-800 text-white font-bold text-xs py-3 rounded-xl shadow">Salva Nuove Password</button>
+
+                    <!-- Gestione Password Ruoli -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                        <h3 class="font-extrabold text-sm text-slate-800 flex items-center space-x-2">
+                            <i class="fa-solid fa-key text-tennis-600"></i>
+                            <span>Modifica Password Ruoli</span>
+                        </h3>
+                        <form onsubmit="updateRolePasswords(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Nuova Password Editore</label>
+                                <div class="relative">
+                                    <input type="password" id="new-edit-pwd" value="${appState.passwords.editore}" class="w-full text-xs p-3 pr-10 rounded-xl border border-slate-200 font-semibold focus:outline-none focus:ring-2 focus:ring-tennis-500" required>
+                                    <button type="button" onclick="toggleAdminPwdVisibility('new-edit-pwd', 'admin-edit-eye')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                        <i id="admin-edit-eye" class="fa-solid fa-eye text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Nuova Password Amministratore</label>
+                                <div class="relative">
+                                    <input type="password" id="new-admin-pwd" value="${appState.passwords.amministratore}" class="w-full text-xs p-3 pr-10 rounded-xl border border-slate-200 font-semibold focus:outline-none focus:ring-2 focus:ring-tennis-500" required>
+                                    <button type="button" onclick="toggleAdminPwdVisibility('new-admin-pwd', 'admin-admin-eye')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                        <i id="admin-admin-eye" class="fa-solid fa-eye text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-3 rounded-xl shadow transition">
+                                Salva Nuove Password
+                            </button>
                         </form>
                     </div>
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-                        <form onsubmit="saveRules(event)" class="space-y-3">
-                            <textarea id="admin-rules-textarea" rows="4" class="w-full text-xs p-3 rounded-xl border border-slate-200">${appState.rulesText}</textarea>
-                            <input type="text" id="admin-author-input" value="${appState.authorText || ''}" class="w-full text-xs p-3 rounded-xl border border-slate-200 font-semibold">
-                            <input type="text" id="admin-copyright-input" value="${appState.copyrightText || ''}" class="w-full text-xs p-3 rounded-xl border border-slate-200 font-semibold">
-                            <button type="submit" class="w-full bg-tennis-600 text-white font-bold text-xs py-3 rounded-xl shadow">Salva Regolamento & Crediti</button>
+
+                    <!-- Modifica Regolamento & Crediti -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                        <h3 class="font-extrabold text-sm text-slate-800 flex items-center space-x-2">
+                            <i class="fa-solid fa-file-pen text-tennis-600"></i>
+                            <span>Modifica Regolamento & Crediti</span>
+                        </h3>
+                        <form onsubmit="saveRules(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Testo Regolamento</label>
+                                <textarea id="admin-rules-textarea" rows="5" class="w-full text-xs p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-tennis-500 leading-relaxed">${appState.rulesText}</textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Testo Autore / Sviluppatore</label>
+                                <input type="text" id="admin-author-input" value="${appState.authorText || ''}" placeholder="Realizzato da..." class="w-full text-xs p-3 rounded-xl border border-slate-200 font-semibold focus:outline-none focus:ring-2 focus:ring-tennis-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Testo Copyright</label>
+                                <input type="text" id="admin-copyright-input" value="${appState.copyrightText || ''}" placeholder="© 2026..." class="w-full text-xs p-3 rounded-xl border border-slate-200 font-semibold focus:outline-none focus:ring-2 focus:ring-tennis-500">
+                            </div>
+                            <button type="submit" class="w-full bg-tennis-600 hover:bg-tennis-700 text-white font-bold text-xs py-3 rounded-xl shadow transition">
+                                Salva Regolamento & Crediti
+                            </button>
                         </form>
                     </div>
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
-                        <button type="button" onclick="publishNewAppVersionAlert()" class="w-full bg-amber-500 text-slate-950 font-extrabold text-xs py-3 rounded-xl shadow">Notifica Nuovo Aggiornamento (v${appState.appVersion || APP_VERSION})</button>
-                        <button type="button" onclick="forceAppCodeReload()" class="w-full bg-slate-800 text-white font-bold text-xs py-3 rounded-xl shadow">Ricarica Versione Aggiornata</button>
+
+                    <!-- Aggiornamento Versione App & Notifica Reinstallazione -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                        <h3 class="font-extrabold text-sm text-slate-800 flex items-center space-x-2">
+                            <i class="fa-solid fa-arrows-rotate text-tennis-600"></i>
+                            <span>Aggiornamento Versione App</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            Versione struttura attuale: <strong class="text-slate-800">v${appState.appVersion || APP_VERSION}</strong>. Pubblica una nuova versione per avvisare tutti gli utenti di aggiornare e reinstallare il pacchetto.
+                        </p>
+                        <div class="grid grid-cols-1 gap-2">
+                            <button type="button" onclick="publishNewAppVersionAlert()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs py-3 rounded-xl shadow transition flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-bullhorn"></i>
+                                <span>Notifica Nuovo Aggiornamento a Tutti</span>
+                            </button>
+                            <button type="button" onclick="forceAppCodeReload()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-3 rounded-xl shadow transition flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-rotate"></i>
+                                <span>Ricarica Versione Aggiornata</span>
+                            </button>
+                        </div>
                     </div>
-                    <div class="bg-rose-50 border border-rose-200 p-5 rounded-2xl space-y-2">
-                        <button onclick="resetToDemoData()" class="w-full bg-rose-600 text-white font-bold text-xs py-3 rounded-xl shadow">Ripristina Demo</button>
+
+                    <!-- Reset Dati -->
+                    <div class="bg-rose-50 border border-rose-200 p-5 rounded-2xl space-y-3">
+                        <h3 class="font-extrabold text-sm text-rose-900">Ripristina Dati Iniziali</h3>
+                        <p class="text-xs text-rose-700 leading-relaxed">Riporta il torneo ai dati dimostrativi originali.</p>
+                        <button onclick="resetToDemoData()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs py-3 rounded-xl shadow transition">
+                            Ripristina Demo
+                        </button>
                     </div>
-                </div>`;
+                </div>
+            `;
         }
 
+        // Force reload HTML/JS code bypassing browser cache while preserving tournament state
         async function forceAppCodeReload() {
             saveToStorage();
             if ('caches' in window) {
-                try { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); } catch (e) {}
+                try {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.map(k => caches.delete(k)));
+                } catch (e) {
+                    console.error("Cache clear error:", e);
+                }
             }
             const url = new URL(window.location.href);
             url.searchParams.set('v', Date.now().toString());
             window.location.replace(url.toString());
         }
 
+        // Pull-to-Refresh Mobile Gesture Handler
         function initPullToRefresh() {
             const mainEl = document.getElementById('main-content');
             const ptrIndicator = document.getElementById('ptr-indicator');
             const ptrIcon = document.getElementById('ptr-icon');
             if (!mainEl || !ptrIndicator || !ptrIcon) return;
-            let startY = 0, currentPull = 0, isPulling = false, isRefreshing = false;
+
+            let startY = 0;
+            let currentPull = 0;
+            let isPulling = false;
+            let isRefreshing = false;
             const threshold = 75;
+
             mainEl.addEventListener('touchstart', (e) => {
-                if (!isRefreshing && mainEl.scrollTop <= 0 && e.touches.length === 1) { startY = e.touches[0].clientY; isPulling = true; currentPull = 0; }
+                if (isRefreshing) return;
+                if (mainEl.scrollTop <= 0 && e.touches.length === 1) {
+                    startY = e.touches[0].clientY;
+                    isPulling = true;
+                    currentPull = 0;
+                }
             }, { passive: true });
+
             mainEl.addEventListener('touchmove', (e) => {
                 if (!isPulling || isRefreshing) return;
+                if (mainEl.scrollTop > 0) {
+                    isPulling = false;
+                    ptrIndicator.style.opacity = '0';
+                    return;
+                }
+
                 const dy = e.touches[0].clientY - startY;
                 if (dy > 10) {
                     currentPull = Math.min(dy * 0.5, 110);
                     ptrIndicator.style.opacity = Math.min(currentPull / 50, 1).toString();
                     ptrIndicator.style.transform = `translate(-50%, ${currentPull * 0.45}px)`;
+
+                    if (currentPull >= threshold) {
+                        ptrIcon.className = 'fa-solid fa-rotate-right text-sm text-tennis-600';
+                        ptrIcon.style.transform = 'rotate(180deg)';
+                    } else {
+                        ptrIcon.className = 'fa-solid fa-arrow-down text-sm text-slate-500';
+                        ptrIcon.style.transform = `rotate(${(currentPull / threshold) * 180}deg)`;
+                    }
                 }
             }, { passive: true });
+
             mainEl.addEventListener('touchend', async () => {
                 if (!isPulling || isRefreshing) return;
                 isPulling = false;
+
                 if (currentPull >= threshold) {
                     isRefreshing = true;
+                    ptrIndicator.style.opacity = '1';
+                    ptrIndicator.style.transform = 'translate(-50%, 24px)';
                     ptrIcon.className = 'fa-solid fa-arrows-rotate fa-spin text-sm text-tennis-600';
-                    if (appState.cloudSyncUrl) await pullStateFromCloud(false);
-                    else { loadFromStorage(); renderApp(); showToast('Schermata aggiornata!', 'success'); }
-                    setTimeout(() => { ptrIndicator.style.opacity = '0'; ptrIndicator.style.transform = 'translate(-50%, 0px)'; ptrIcon.className = 'fa-solid fa-arrow-down text-sm'; isRefreshing = false; }, 400);
+
+                    if (appState.cloudSyncUrl) {
+                        await pullStateFromCloud(false);
+                    } else {
+                        loadFromStorage();
+                        renderApp();
+                        showToast('Schermata aggiornata!', 'success');
+                    }
+
+                    setTimeout(() => {
+                        ptrIndicator.style.opacity = '0';
+                        ptrIndicator.style.transform = 'translate(-50%, 0px)';
+                        ptrIcon.className = 'fa-solid fa-arrow-down text-sm';
+                        ptrIcon.style.transform = 'rotate(0deg)';
+                        isRefreshing = false;
+                    }, 400);
                 } else {
-                    ptrIndicator.style.opacity = '0'; ptrIndicator.style.transform = 'translate(-50%, 0px)';
+                    ptrIndicator.style.opacity = '0';
+                    ptrIndicator.style.transform = 'translate(-50%, 0px)';
                 }
                 currentPull = 0;
             }, { passive: true });
         }
 
+        // Initialize on Load
         window.onload = function () {
             loadFromStorage();
             checkCloudUrlFromQuery();
