@@ -1600,32 +1600,6 @@
             }
             if (force || !sf2.played) {
                 if (sf2.player1 !== p1B) { sf2.player1 = p1B; changed = true; }
-                if (sf2.player2 !== p2A) { sf2.player2 = p2A; changed = true; }
-            }
-
-            const finalMatch = appState.playoffs.final && appState.playoffs.final[0];
-            if (finalMatch && !finalMatch.played) {
-                const nextP1 = sf1.played && sf1.winner ? sf1.winner : 'Vincente Semifinale 1';
-                const nextP2 = sf2.played && sf2.winner ? sf2.winner : 'Vincente Semifinale 2';
-                if (finalMatch.player1 !== nextP1) { finalMatch.player1 = nextP1; changed = true; }
-                if (finalMatch.player2 !== nextP2) { finalMatch.player2 = nextP2; changed = true; }
-            }
-
-            return changed;
-        }
-
-        // Popola manualmente le semifinali a partire dalle classifiche attuali dei gironi
-        function generateSemifinalsFromStandings() {
-            if (appState.currentUserRole !== 'amministratore') {
-                showToast('Funzione riservata all\'Amministratore.', 'info');
-                return;
-            }
-            const changed = autoSyncSemifinalsFromStandings(true);
-            saveToStorage();
-            renderApp();
-            showToast(changed ? 'Semifinali aggiornate dalle classifiche!' : 'Tabellone già allineato alle classifiche.', 'success');
-        }
-
         // Ripristina il Tabellone Fase Finale (Semifinali e Finalissima) mantenendo i nomi generici richiesti
         function resetPlayoffsBracket() {
             if (appState.currentUserRole !== 'amministratore') {
