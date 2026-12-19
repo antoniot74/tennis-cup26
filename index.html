@@ -1521,7 +1521,9 @@
                     m.p2Sets = p2Sets;
                     m.played = played;
                 }
-                autoSyncSemifinalsFromStandings(false);
+                if (areAllGroupMatchesCompleted()) {
+                    autoSyncSemifinalsFromStandings(false);
+                }
             } else if (stageType === 'semifinal') {
                 const s = appState.playoffs.semifinals.find(item => item.id === matchId);
                 if (s) {
@@ -1569,7 +1571,24 @@
             if (f[0] && s[1]) f[0].player2 = s[1].winner || 'Vincente Semifinale 2';
         }
 
-        // Sincronizza automaticamente i nomi delle semifinali con i primi 2 classificati di ogni girone
+        // Verifica se tutti gli incontri dei gironi sono stati disputati
+        function areAllGroupMatchesCompleted() {
+            if (!Array.isArray(appState.matches) || appState.matches.length === 0) return false;
+            return appState.matches.every(m => {
+                let s1 = parseInt(m.p1Sets, 10) || 0;
+                let s2 = parseInt(m.p2Sets, 10) || 0;
+                if (s1 === 0 && s2 === 0 && m.scoreText) {
+                    const parsed = parseSetsFromScoreString(m.scoreText);
+                    if (parsed) {
+                        s1 = parsed.p1Sets;
+                        s2 = parsed.p2Sets;
+                    }
+                }
+                return Boolean(m.played) || (s1 !== s2 && (s1 > 0 || s2 > 0));
+            });
+        }
+
+        // Sincronizza automaticamente i nomi delle semifinali solo se tutti i gironi sono completi
         function autoSyncSemifinalsFromStandings(force = false) {
             if (!appState.playoffs || !Array.isArray(appState.playoffs.semifinals) || appState.playoffs.semifinals.length < 2) {
                 return false;
@@ -1577,18 +1596,16 @@
             const groups = [...new Set(appState.players.map(p => p.group))].sort();
             if (groups.length < 2) return false;
 
-            const groupAMatchesPlayed = appState.matches.some(m => m.group === groups[0] && (m.played || m.p1Sets > 0 || m.p2Sets > 0));
-            const groupBMatchesPlayed = appState.matches.some(m => m.group === groups[1] && (m.played || m.p1Sets > 0 || m.p2Sets > 0));
-
-            if (!force && !groupAMatchesPlayed && !groupBMatchesPlayed) return false;
+            const allCompleted = areAllGroupMatchesCompleted();
+            if (!force && !allCompleted) return false;
 
             const standingsA = calculateGroupStandings(groups[0]);
             const standingsB = calculateGroupStandings(groups[1]);
 
-            const p1A = (groupAMatchesPlayed && standingsA[0]) ? standingsA[0].name : '1° Girone A';
-            const p2A = (groupAMatchesPlayed && standingsA[1]) ? standingsA[1].name : '2° Girone A';
-            const p1B = (groupBMatchesPlayed && standingsB[0]) ? standingsB[0].name : '1° Girone B';
-            const p2B = (groupBMatchesPlayed && standingsB[1]) ? standingsB[1].name : '2° Girone B';
+            const p1A = standingsA[0] ? standingsA[0].name : '1° Girone A';
+            const p2A = standingsA[1] ? standingsA[1].name : '2° Girone A';
+            const p1B = standingsB[0] ? standingsB[0].name : '1° Girone B';
+            const p2B = standingsB[1] ? standingsB[1].name : '2° Girone B';
 
             let changed = false;
             const sf1 = appState.playoffs.semifinals[0];
@@ -1614,10 +1631,14 @@
             return changed;
         }
 
-        // Popola manualmente le semifinali a partire dalle classifiche attuali dei gironi
+        // Popola manualmente le semifinali a partire dalle classifiche attuali dei gironi (solo a gironi completi)
         function generateSemifinalsFromStandings() {
             if (appState.currentUserRole !== 'amministratore') {
                 showToast('Funzione riservata all\'Amministratore.', 'info');
+                return;
+            }
+            if (!areAllGroupMatchesCompleted()) {
+                showToast('Completa prima tutti gli incontri dei gironi per popolare le semifinali.', 'info');
                 return;
             }
             const changed = autoSyncSemifinalsFromStandings(true);
@@ -1626,44 +1647,26 @@
             showToast(changed ? 'Semifinali aggiornate dalle classifiche!' : 'Tabellone già allineato alle classifiche.', 'success');
         }
 
-        // Ripristina il Tabellone Fase Finale (Semifinali e Finalissima) mantenendo i nomi generici richiesti
+        // Ripristina il Tabellone Fase Finale (Semifinali e Finalissima) con i nomi generici richiesti
         function resetPlayoffsBracket() {
             if (appState.currentUserRole !== 'amministratore') {
                 showToast('Funzione riservata all\'Amministratore.', 'info');
                 return;
             }
 
-            if (!appState.playoffs || typeof appState.playoffs !== 'object') {
-                appState.playoffs = JSON.parse(JSON.stringify(DEFAULT_STATE.playoffs));
-            }
-
-            if (!Array.isArray(appState.playoffs.semifinals) || appState.playoffs.semifinals.length < 2) {
-                appState.playoffs.semifinals = JSON.parse(JSON.stringify(DEFAULT_STATE.playoffs.semifinals));
-            }
-
-            appState.playoffs.semifinals[0] = Object.assign(
-                { id: 'sf1', label: 'Semifinale 1', date: '2026-11-28', time: '17:30', scoreText: '', p1Sets: 0, p2Sets: 0, played: false, winner: '' },
-                appState.playoffs.semifinals[0] || {},
-                { player1: '1° Girone A', player2: '2° Girone B', winner: '' }
-            );
-
-            appState.playoffs.semifinals[1] = Object.assign(
-                { id: 'sf2', label: 'Semifinale 2', date: '2026-11-28', time: '19:00', scoreText: '', p1Sets: 0, p2Sets: 0, played: false, winner: '' },
-                appState.playoffs.semifinals[1] || {},
-                { player1: '1° Girone B', player2: '2° Girone A', winner: '' }
-            );
-
-            if (!Array.isArray(appState.playoffs.final) || !appState.playoffs.final[0]) {
-                appState.playoffs.final = JSON.parse(JSON.stringify(DEFAULT_STATE.playoffs.final));
-            } else {
-                appState.playoffs.final[0].player1 = 'Vincente Semifinale 1';
-                appState.playoffs.final[0].player2 = 'Vincente Semifinale 2';
-                appState.playoffs.final[0].winner = '';
-            }
+            appState.playoffs = {
+                semifinals: [
+                    { id: 'sf1', label: 'Semifinale 1', player1: '1° Girone A', player2: '2° Girone B', date: '2026-11-28', time: '17:30', scoreText: '', p1Sets: 0, p2Sets: 0, played: false, winner: '' },
+                    { id: 'sf2', label: 'Semifinale 2', player1: '1° Girone B', player2: '2° Girone A', date: '2026-11-28', time: '19:00', scoreText: '', p1Sets: 0, p2Sets: 0, played: false, winner: '' }
+                ],
+                final: [
+                    { id: 'f1', label: 'Finalissima (1° - 2° Posto)', player1: 'Vincente Semifinale 1', player2: 'Vincente Semifinale 2', date: '2026-11-30', time: '18:00', scoreText: '', p1Sets: 0, p2Sets: 0, played: false, winner: '' }
+                ]
+            };
 
             saveToStorage();
             renderApp();
-            showToast('Nomi generici delle semifinali ripristinati!', 'info');
+            showToast('Tabellone ripristinato con i nomi generici delle semifinali.', 'info');
         }
 
         // Genera la struttura del nuovo torneo in base ai parametri del pannello Admin
@@ -2182,7 +2185,9 @@
 
         // View 3: Tabellone Fase Finale (Solo Semifinali e Finalissima 1°-2° Posto)
         function renderFaseFinaleView() {
-            autoSyncSemifinalsFromStandings(false);
+            if (areAllGroupMatchesCompleted()) {
+                autoSyncSemifinalsFromStandings(false);
+            }
             const canEdit = appState.currentUserRole !== 'visualizzatore';
             const isAdmin = appState.currentUserRole === 'amministratore';
 
