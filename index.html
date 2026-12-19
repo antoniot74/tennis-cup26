@@ -19,35 +19,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        tennis: {
-                            50: 'var(--tennis-50, #f0f9ff)',
-                            100: 'var(--tennis-100, #e0f2fe)',
-                            200: 'var(--tennis-200, #bae6fd)',
-                            400: 'var(--tennis-400, #38bdf8)',
-                            500: 'var(--tennis-500, #0ea5e9)',
-                            600: 'var(--tennis-600, #0284c7)',
-                            700: 'var(--tennis-700, #0369a1)',
-                            800: 'var(--tennis-800, #075985)',
-                            900: 'var(--tennis-900, #0c4a6e)',
-                        },
-                        clay: {
-                            500: '#d97706',
-                            600: '#b45309',
-                            700: '#92400e'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
     <style>
         :root {
             --tennis-50: #f0f9ff;
@@ -1550,6 +1521,7 @@
                     m.p2Sets = p2Sets;
                     m.played = played;
                 }
+                autoSyncSemifinalsFromStandings(false);
             } else if (stageType === 'semifinal') {
                 const s = appState.playoffs.semifinals.find(item => item.id === matchId);
                 if (s) {
@@ -1597,64 +1569,152 @@
             if (f[0] && s[1]) f[0].player2 = s[1].winner || 'Vincente Semifinale 2';
         }
 
+        // Sincronizza automaticamente i nomi delle semifinali con i primi 2 classificati di ogni girone
+        function autoSyncSemifinalsFromStandings(force = false) {
+            if (!appState.playoffs || !Array.isArray(appState.playoffs.semifinals) || appState.playoffs.semifinals.length < 2) {
+                return false;
+            }
+            const groups = [...new Set(appState.players.map(p => p.group))].sort();
+            if (groups.length < 2) return false;
+
+            const groupAMatchesPlayed = appState.matches.some(m => m.group === groups[0] && (m.played || m.p1Sets > 0 || m.p2Sets > 0));
+            const groupBMatchesPlayed = appState.matches.some(m => m.group === groups[1] && (m.played || m.p1Sets > 0 || m.p2Sets > 0));
+
+            if (!force && !groupAMatchesPlayed && !groupBMatchesPlayed) return false;
+
+            const standingsA = calculateGroupStandings(groups[0]);
+            const standingsB = calculateGroupStandings(groups[1]);
+
+            const p1A = (groupAMatchesPlayed && standingsA[0]) ? standingsA[0].name : '1° Girone A';
+            const p2A = (groupAMatchesPlayed && standingsA[1]) ? standingsA[1].name : '2° Girone A';
+            const p1B = (groupBMatchesPlayed && standingsB[0]) ? standingsB[0].name : '1° Girone B';
+            const p2B = (groupBMatchesPlayed && standingsB[1]) ? standingsB[1].name : '2° Girone B';
+
+            let changed = false;
+            const sf1 = appState.playoffs.semifinals[0];
+            const sf2 = appState.playoffs.semifinals[1];
+
+            if (force || !sf1.played) {
+                if (sf1.player1 !== p1A) { sf1.player1 = p1A; changed = true; }
+                if (sf1.player2 !== p2B) { sf1.player2 = p2B; changed = true; }
+            }
+            if (force || !sf2.played) {
+                if (sf2.player1 !== p1B) { sf2.player1 = p1B; changed = true; }
+                if (sf2.player2 !== p2A) { sf2.player2 = p2A; changed = true; }
+            }
+            return changed;
+        }
+
+        // Popola manualmente le semifinali dalle classifiche correnti dei gironi
         function generateSemifinalsFromStandings() {
             if (appState.currentUserRole !== 'amministratore') {
                 showToast('Funzione riservata all\'Amministratore.', 'info');
                 return;
             }
-
-            const groups = [...new Set(appState.players.map(p => p.group))].sort();
-            if (groups.length < 2) {
-                showToast('Servono almeno 2 gironi per generare le semifinali.', 'info');
-                return;
-            }
-
-            const standingsA = calculateGroupStandings(groups[0]);
-            const standingsB = calculateGroupStandings(groups[1] || 'B');
-
-            const p1A = standingsA[0] ? standingsA[0].name : '1° Girone A';
-            const p2A = standingsA[1] ? standingsA[1].name : '2° Girone A';
-            const p1B = standingsB[0] ? standingsB[0].name : '1° Girone B';
-            const p2B = standingsB[1] ? standingsB[1].name : '2° Girone B';
-
-            appState.playoffs.semifinals[0].player1 = p1A;
-            appState.playoffs.semifinals[0].player2 = p2B;
-
-            appState.playoffs.semifinals[1].player1 = p1B;
-            appState.playoffs.semifinals[1].player2 = p2A;
-
+            const changed = autoSyncSemifinalsFromStandings(true);
             updatePlayoffProgression();
             saveToStorage();
             renderApp();
-            showToast('Semifinali generate con successo dai primi 2 classificati dei gironi!', 'success');
+            showToast(changed ? 'Semifinali popolate dalle classifiche!' : 'Semifinali già allineate alle classifiche.', 'success');
         }
 
+        // Ripristina il Tabellone Fase Finale (Semifinali e Finalissima) mantenendo i nomi generici richiesti
+        function resetPlayoffsBracket() {
+            if (appState.currentUserRole !== 'amministratore') {
+                showToast('Funzione riservata all\'Amministratore.', 'info');
+                return;
+            }
+
+            if (!appState.playoffs || typeof appState.playoffs !== 'object') {
+                appState.playoffs = JSON.parse(JSON.stringify(DEFAULT_STATE.playoffs));
+            }
+
+            if (!Array.isArray(appState.playoffs.semifinals) || appState.playoffs.semifinals.length < 2) {
+                appState.playoffs.semifinals = JSON.parse(JSON.stringify(DEFAULT_STATE.playoffs.semifinals));
+            }
+
+            appState.playoffs.semifinals[0] = Object.assign(
+                { id: 'sf1', label: 'Semifinale 1', date: '2026-11-28', time: '17:30', scoreText: '', p1Sets: 0, p2Sets: 0, played: false, winner: '' },
+                appState.playoffs.semifinals[0] || {},
+                { player1: '1° Girone A', player2: '2° Girone B', winner: '' }
+            );
+
+            appState.playoffs.semifinals[1] = Object.assign(
+                { id: 'sf2', label: 'Semifinale 2', date: '2026-11-28', time: '19:00', scoreText: '', p1Sets: 0, p2Sets: 0, played: false, winner: '' },
+                appState.playoffs.semifinals[1] || {},
+                { player1: '1° Girone B', player2: '2° Girone A', winner: '' }
+            );
+
+            if (!Array.isArray(appState.playoffs.final) || !appState.playoffs.final[0]) {
+                appState.playoffs.final = JSON.parse(JSON.stringify(DEFAULT_STATE.playoffs.final));
+            } else {
+                appState.playoffs.final[0].player1 = 'Vincente Semifinale 1';
+                appState.playoffs.final[0].player2 = 'Vincente Semifinale 2';
+                appState.playoffs.final[0].winner = '';
+            }
+
+            saveToStorage();
+            renderApp();
+            showToast('Nomi generici delle semifinali ripristinati!', 'info');
+        }
+
+        // Pulisce i nomi dei giocatori sulle semifinali impostando i segnaposto generici di girone
+        function clearSemifinalsPlayers() {
+            if (appState.currentUserRole !== 'amministratore') {
+                showToast('Funzione riservata all\'Amministratore.', 'info');
+                return;
+            }
+
+            if (!appState.playoffs || !Array.isArray(appState.playoffs.semifinals) || appState.playoffs.semifinals.length < 2) {
+                appState.playoffs = JSON.parse(JSON.stringify(DEFAULT_STATE.playoffs));
+            } else {
+                appState.playoffs.semifinals[0].player1 = '1° Girone A';
+                appState.playoffs.semifinals[0].player2 = '2° Girone B';
+                appState.playoffs.semifinals[0].winner = '';
+
+                appState.playoffs.semifinals[1].player1 = '1° Girone B';
+                appState.playoffs.semifinals[1].player2 = '2° Girone A';
+                appState.playoffs.semifinals[1].winner = '';
+            }
+
+            if (Array.isArray(appState.playoffs.final) && appState.playoffs.final[0]) {
+                appState.playoffs.final[0].player1 = 'Vincente Semifinale 1';
+                appState.playoffs.final[0].player2 = 'Vincente Semifinale 2';
+                appState.playoffs.final[0].winner = '';
+            }
+
+            saveToStorage();
+            renderApp();
+            showToast('Campi semifinali puliti con i nomi generici.', 'info');
+        }
+
+        // Genera la struttura del nuovo torneo in base ai parametri del pannello Admin
         function generateNewTournamentStructure(event) {
             event.preventDefault();
             if (appState.currentUserRole !== 'amministratore') return;
 
-            const name = document.getElementById('admin-tournament-name').value;
-            const numPlayers = parseInt(document.getElementById('admin-num-players').value);
-            const numGroups = parseInt(document.getElementById('admin-num-groups').value);
-            const gamesPerSet = parseInt(document.getElementById('admin-games-per-set').value) || 4;
+            const nameInput = document.getElementById('admin-tournament-name');
+            const numPlayersInput = document.getElementById('admin-num-players');
+            const numGroupsInput = document.getElementById('admin-num-groups');
+            const gamesPerSetInput = document.getElementById('admin-games-per-set');
 
-            appState.tournamentName = name;
+            const tournamentName = nameInput ? nameInput.value.trim() : 'Open Tennis Cup 2026';
+            const numPlayers = parseInt(numPlayersInput ? numPlayersInput.value : '8', 10) || 8;
+            const numGroups = parseInt(numGroupsInput ? numGroupsInput.value : '2', 10) || 2;
+            const gamesPerSet = parseInt(gamesPerSetInput ? gamesPerSetInput.value : '4', 10) || 4;
+
+            appState.tournamentName = tournamentName;
             appState.gamesPerSet = gamesPerSet;
             appState.rulesText = buildDefaultRulesText(gamesPerSet);
+
+            const groupLetters = ['A', 'B', 'C', 'D'].slice(0, numGroups);
             appState.players = [];
-
-            const firstNames = ['Marco', 'Luca', 'Giovanni', 'Alessandro', 'Matteo', 'Davide', 'Simone', 'Federico', 'Andrea', 'Stefano', 'Paolo', 'Lorenzo', 'Francesco', 'Riccardo', 'Gabriele', 'Filippo'];
-            const lastNames = ['Rossi', 'Bianchi', 'Verdi', 'Neri', 'Gialli', 'Blu', 'Viola', 'Rosa', 'Ferrari', 'Russo', 'Romano', 'Gallo', 'Costa', 'Fontana', 'Conti', 'Esposito'];
-
-            for (let i = 1; i <= numPlayers; i++) {
-                const groupIndex = (i - 1) % numGroups;
-                const groupLetter = String.fromCharCode(65 + groupIndex);
-                const fName = firstNames[(i - 1) % firstNames.length];
-                const lName = lastNames[(i - 1) % lastNames.length];
+            for (let i = 0; i < numPlayers; i++) {
+                const gLetter = groupLetters[i % numGroups];
                 appState.players.push({
-                    id: i,
-                    name: `${fName} ${lName} (${groupLetter}${Math.ceil(i/numGroups)})`,
-                    group: groupLetter
+                    id: i + 1,
+                    name: `Giocatore ${i + 1}`,
+                    group: gLetter
                 });
             }
 
@@ -2144,6 +2204,7 @@
 
         // View 3: Tabellone Fase Finale (Solo Semifinali e Finalissima 1°-2° Posto)
         function renderFaseFinaleView() {
+            autoSyncSemifinalsFromStandings(false);
             const canEdit = appState.currentUserRole !== 'visualizzatore';
             const isAdmin = appState.currentUserRole === 'amministratore';
 
@@ -2180,20 +2241,30 @@
             };
 
             const finalMatch = appState.playoffs.final[0];
-            const champion = finalMatch && finalMatch.played && finalMatch.winner ? finalMatch.winner : null;
+            const champion = (finalMatch && finalMatch.played && finalMatch.winner) ? finalMatch.winner : '';
 
             return `
-                <div class="space-y-5">
-                    <div class="flex items-center justify-between">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between gap-2">
                         <h2 class="text-sm font-extrabold text-slate-800 flex items-center space-x-2">
                             <i class="fa-solid fa-trophy text-amber-500"></i>
                             <span>Tabellone Fase Finale</span>
                         </h2>
                         ${isAdmin ? `
-                            <button onclick="generateSemifinalsFromStandings()" class="bg-tennis-600 hover:bg-tennis-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl shadow transition flex items-center space-x-1">
-                                <i class="fa-solid fa-wand-magic-sparkles"></i>
-                                <span>Popola da Gironi</span>
-                            </button>
+                            <div class="flex items-center space-x-1.5 shrink-0 flex-wrap justify-end gap-1">
+                                <button onclick="generateSemifinalsFromStandings()" class="bg-tennis-600 hover:bg-tennis-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl shadow transition flex items-center space-x-1" title="Popola automaticamente dai gironi">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    <span>Popola</span>
+                                </button>
+                                <button onclick="clearSemifinalsPlayers()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition flex items-center space-x-1" title="Rimuove i nomi giocatori dalle semifinali">
+                                    <i class="fa-solid fa-eraser"></i>
+                                    <span>Pulisci campi</span>
+                                </button>
+                                <button onclick="resetPlayoffsBracket()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition flex items-center space-x-1" title="Ripristina i nomi generici del tabellone">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                    <span>Reset</span>
+                                </button>
+                            </div>
                         ` : ''}
                     </div>
 
