@@ -15,6 +15,27 @@
     <link id="favicon-link" rel="icon" type="image/png">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        tennis: {
+                            50: 'var(--tennis-50)',
+                            100: 'var(--tennis-100)',
+                            200: 'var(--tennis-200)',
+                            400: 'var(--tennis-400)',
+                            500: 'var(--tennis-500)',
+                            600: 'var(--tennis-600)',
+                            700: 'var(--tennis-700)',
+                            800: 'var(--tennis-800)',
+                            900: 'var(--tennis-900)'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
     <!-- Google Fonts Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome for Icons -->
@@ -77,6 +98,34 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+
+        /* Fallback diretto per i colori tema dinamici */
+        .bg-tennis-50 { background-color: var(--tennis-50) !important; }
+        .bg-tennis-100 { background-color: var(--tennis-100) !important; }
+        .bg-tennis-200 { background-color: var(--tennis-200) !important; }
+        .bg-tennis-400 { background-color: var(--tennis-400) !important; }
+        .bg-tennis-500 { background-color: var(--tennis-500) !important; }
+        .bg-tennis-600 { background-color: var(--tennis-600) !important; }
+        .bg-tennis-700 { background-color: var(--tennis-700) !important; }
+        .bg-tennis-800 { background-color: var(--tennis-800) !important; }
+        .bg-tennis-900 { background-color: var(--tennis-900) !important; }
+        .text-tennis-100 { color: var(--tennis-100) !important; }
+        .text-tennis-200 { color: var(--tennis-200) !important; }
+        .text-tennis-400 { color: var(--tennis-400) !important; }
+        .text-tennis-600 { color: var(--tennis-600) !important; }
+        .text-tennis-700 { color: var(--tennis-700) !important; }
+        .text-tennis-800 { color: var(--tennis-800) !important; }
+        .text-tennis-900 { color: var(--tennis-900) !important; }
+        .border-tennis-200 { border-color: var(--tennis-200) !important; }
+        .border-tennis-300 { border-color: var(--tennis-300, var(--tennis-200)) !important; }
+        .border-tennis-400 { border-color: var(--tennis-400) !important; }
+        .border-tennis-500 { border-color: var(--tennis-500) !important; }
+        .border-tennis-600 { border-color: var(--tennis-600) !important; }
+        .from-tennis-700 { --tw-gradient-from: var(--tennis-700) !important; }
+        .from-tennis-900 { --tw-gradient-from: var(--tennis-900) !important; }
+        .via-tennis-800 { --tw-gradient-via: var(--tennis-800) !important; }
+        .to-tennis-600 { --tw-gradient-to: var(--tennis-600) !important; }
+        .to-tennis-700 { --tw-gradient-to: var(--tennis-700) !important; }
 
         /* Anti-Badge Injector Safety Rules */
         iframe[id*="netlify"], div[id*="netlify-badge"], a[href*="netlify.com/support"], .netlify-badge {
