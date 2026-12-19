@@ -2204,7 +2204,6 @@
 
         // View 3: Tabellone Fase Finale (Solo Semifinali e Finalissima 1°-2° Posto)
         function renderFaseFinaleView() {
-            autoSyncSemifinalsFromStandings(false);
             const canEdit = appState.currentUserRole !== 'visualizzatore';
             const isAdmin = appState.currentUserRole === 'amministratore';
 
