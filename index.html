@@ -18,31 +18,32 @@
     <!-- Google Fonts Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        tennis: {
-                            50: 'var(--tennis-50, #f0f9ff)',
-                            100: 'var(--tennis-100, #e0f2fe)',
-                            200: 'var(--tennis-200, #bae6fd)',
-                            400: 'var(--tennis-400, #38bdf8)',
-                            500: 'var(--tennis-500, #0ea5e9)',
-                            600: 'var(--tennis-600, #0284c7)',
-                            700: 'var(--tennis-700, #0369a1)',
-                            800: 'var(--tennis-800, #075985)',
-                            900: 'var(--tennis-900, #0c4a6e)',
-                        },
-                        clay: {
-                            500: '#d97706',
-                            600: '#b45309',
-                            700: '#92400e'
-                        }
+        // Ripristina i nomi generici nel Tabellone Fase Finale senza azzerare i risultati
+        function resetPlayoffsBracket() {
+            if (appState.currentUserRole !== 'amministratore') {
+                showToast('Funzione riservata all\'Amministratore.', 'info');
+                return;
+            }
+
+            if (appState.playoffs && Array.isArray(appState.playoffs.semifinals)) {
+                if (appState.playoffs.semifinals[0]) {
+                    appState.playoffs.semifinals[0].player1 = '1° Girone A';
+                    appState.playoffs.semifinals[0].player2 = '2° Girone B';
+                }
+                if (appState.playoffs.semifinals[1]) {
+                    appState.playoffs.semifinals[1].player1 = '1° Girone B';
+                    appState.playoffs.semifinals[1].player2 = '2° Girone A';
+                }
+            }
+            if (appState.playoffs && Array.isArray(appState.playoffs.final) && appState.playoffs.final[0]) {
+                appState.playoffs.final[0].player1 = 'Vincente Semifinale 1';
+                appState.playoffs.final[0].player2 = 'Vincente Semifinale 2';
+            }
+
+            saveToStorage();
+            renderApp();
+            showToast('Nomi generici del tabellone ripristinati (risultati mantenuti)!', 'info');
+        }
                     }
                 }
             }
@@ -2237,7 +2238,7 @@
                                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                                     <span>Popola</span>
                                 </button>
-                                <button onclick="resetPlayoffsBracket()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition flex items-center space-x-1" title="Ripristina il tabellone">
+                                <button onclick="resetPlayoffsBracket()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition flex items-center space-x-1" title="Ripristina i nomi generici del tabellone">
                                     <i class="fa-solid fa-rotate-left"></i>
                                     <span>Reset</span>
                                 </button>
